@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizza Lab — Gamified Food Commerce & 2D Builder | Dovidenko Stanislav</title>
+
+  <!-- Favicon & Meta Tags -->
+  <link rel="icon" type="image/jpeg" href="https://stanislavdovidenko.com/images/StasDoDesign_logo-256.jpg">
+  <link rel="apple-touch-icon" href="https://stanislavdovidenko.com/images/StasDoDesign_logo-256.jpg">
+
+  <!-- Google Fonts: Inter (Case Shell) + Fraunces & Plus Jakarta Sans (EN Prototypes) + Vollkorn & Manrope (RU Analogs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vollkorn:wght@600;700;800&display=swap" rel="stylesheet">
+  <meta name="twitter:image" content="images/Pizza-Lab-UK-Pilot.jpg" />
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#C73A24', // WCAG AA San Marzano Tomato
+            surface: '#FAF7F2', // Warm Flour Cream
+            basil: '#266337', // Fresh Basil
+            amberCustom: '#D9922B', // Allergen Warning Amber
+            dark: '#1A1A1A'
+          },
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Prototype & Design System Dynamic Font Switching (EN original vs RU Cyrillic analogs) -->
+  <style>
+    html[lang="en"] {
+      --proto-serif: 'Fraunces', Georgia, serif;
+      --proto-sans: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    html[lang="ru"] {
+      --proto-serif: 'Vollkorn', Georgia, serif;
+      --proto-sans: 'Manrope', 'Inter', sans-serif;
+    }
+    .font-proto-serif {
+      font-family: var(--proto-serif);
+    }
+    .font-proto-sans {
+      font-family: var(--proto-sans);
+    }
+  </style>
+</head>
+<body class="bg-[#F3F4F6] p-2 sm:p-4 lg:p-8 font-sans text-dark antialiased selection:bg-brand/10 selection:text-brand">
+  <div id="root">
+    <div class="max-w-[1440px] mx-auto bg-white font-sans text-[#1A1A1A] border-4 md:border-8 border-white shadow-2xl relative min-h-[calc(100vh-4rem)] lg:min-h-[calc(100vh-8rem)] flex flex-col overflow-hidden">
+
+      <!-- STICKY NAVBAR -->
+      <nav class="sticky top-0 left-0 right-0 z-50 h-16 transition-all duration-300 border-b border-gray-100 px-4 md:px-10 flex items-center justify-between bg-white/95 backdrop-blur-md">
+        <!-- Logo -->
+        <a href="https://stanislavdovidenko.com/en.html" class="flex items-center gap-3 hover:opacity-70 transition-opacity">
+<div class="w-8 h-8 bg-brand rounded-lg flex items-center justify-center shrink-0">
+  <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4.5 6.5Q12 3.5 19.5 6.5L12 20.5Z" />
+    <path d="M6 9.3Q12 6.8 18 9.3" />
+    <circle cx="10.2" cy="12.2" r="1.15" fill="currentColor" stroke="none" />
+    <circle cx="13.9" cy="12.6" r="1.05" fill="currentColor" stroke="none" />
+    <circle cx="11.9" cy="15.5" r="1.05" fill="currentColor" stroke="none" />
+  </svg>
+</div>
+          <span class="font-semibold tracking-tight text-[11px] md:text-sm uppercase leading-tight md:leading-normal max-w-[140px] md:max-w-none">Dovidenko Stanislav</span>
+        </a>
+
+        <!-- Desktop Navigation Links: Visible ONLY from 1260px and up -->
+        <div class="hidden min-[1260px]:flex gap-6 xl:gap-8 text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em]">
+          <a href="#problem" class="hover:text-brand transition-colors" data-i18n="nav_problem">Context</a>
+          <a href="#constraints" class="hover:text-brand transition-colors" data-i18n="nav_constraints">Guardrails</a>
+          <a href="#decisions" class="hover:text-brand transition-colors" data-i18n="nav_decisions">Decisions</a>
+          <a href="#system" class="hover:text-brand transition-colors" data-i18n="nav_system">Design System</a>
+          <a href="#outcome" class="hover:text-brand transition-colors" data-i18n="nav_outcome">Outcome</a>
+        </div>
+
+        <!-- Right Controls: Language Switcher + Demo Button + Tablet/Mobile Hamburger (< 1260px) -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <div class="hidden sm:flex items-center bg-gray-100 p-1 rounded-full border border-gray-200">
+            <button onclick="changeLanguage('en')" class="lang-btn-en px-2.5 sm:px-3 py-1 text-[10px] font-black rounded-full transition-all bg-white text-dark shadow-sm">EN</button>
+            <button onclick="changeLanguage('ru')" class="lang-btn-ru px-2.5 sm:px-3 py-1 text-[10px] font-black rounded-full transition-all text-gray-500 hover:text-gray-900">RU</button>
+          </div>
+          <a href="https://pizza.stanislavdovidenko.com/" target="_blank" class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-brand text-white rounded-xl font-bold text-[10px] sm:text-xs uppercase tracking-wider hover:bg-brand/90 hover:shadow-lg hover:shadow-brand/20 transition-all shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            <span data-i18n="nav_demo_btn">Demo</span>
+          </a>
+
+          <!-- Hamburger Button: Visible below 1260px -->
+          <button id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Navigation Menu" class="min-[1260px]:hidden p-1.5 text-gray-700 hover:text-brand transition-colors focus:outline-none">
+            <svg id="hamburger-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>
+            <svg id="close-icon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- TABLET & MOBILE DROPDOWN MENU (< 1260px) -->
+      <div id="mobile-menu" class="hidden min-[1260px]:hidden bg-white border-b border-gray-200 px-6 py-6 shadow-xl transition-all duration-300 space-y-5">
+        <div class="flex flex-col space-y-4 text-xs font-black uppercase tracking-[0.2em] text-gray-600">
+          <a href="#problem" onclick="toggleMobileMenu()" class="hover:text-brand py-1 transition-colors" data-i18n="nav_problem">Context</a>
+          <a href="#constraints" onclick="toggleMobileMenu()" class="hover:text-brand py-1 transition-colors" data-i18n="nav_constraints">Guardrails</a>
+          <a href="#decisions" onclick="toggleMobileMenu()" class="hover:text-brand py-1 transition-colors" data-i18n="nav_decisions">Decisions</a>
+          <a href="#system" onclick="toggleMobileMenu()" class="hover:text-brand py-1 transition-colors" data-i18n="nav_system">Design System</a>
+          <a href="#outcome" onclick="toggleMobileMenu()" class="hover:text-brand py-1 transition-colors" data-i18n="nav_outcome">Outcome</a>
+        </div>
+        <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+          <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest" data-i18n="mobile_lang_label">Language:</span>
+          <div class="flex items-center bg-gray-100 p-1 rounded-full border border-gray-200">
+            <button onclick="changeLanguage('en')" class="lang-btn-en px-2.5 sm:px-3 py-1 text-[10px] font-black rounded-full transition-all bg-white text-dark shadow-sm">EN</button>
+            <button onclick="changeLanguage('ru')" class="lang-btn-ru px-2.5 sm:px-3 py-1 text-[10px] font-black rounded-full transition-all text-gray-500 hover:text-gray-900">RU</button>
+          </div>
+        </div>
+        <a href="https://pizza.stanislavdovidenko.com/" target="_blank" class="w-full py-3 bg-brand text-white rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md">
+          <span data-i18n="mobile_demo_btn">Open Live Prototype</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        </a>
+      </div>
+
+      <!-- MAIN PAGE CONTENT -->
+      <main class="flex-1 bg-white">
+
+        <!-- HERO SECTION -->
+<!-- HERO SECTION -->
+        <section class="relative pt-10 md:pt-20 pb-12 md:pb-24 overflow-hidden bg-surface border-b border-gray-100">
+          <div class="max-w-7xl mx-auto px-4 md:px-10">
+            <div class="space-y-8 md:space-y-12">
+
+              <!-- Top Hero Grid: Text Left + Mockup Image Right on Desktop; Stacked above Metrics on Tablet/Mobile -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+                <!-- Left Column: Hero Text & CTA -->
+                <div class="lg:col-span-7 space-y-6 md:space-y-7">
+                  <div class="inline-block px-3 py-1 border border-brand/20 text-brand text-[9px] md:text-[10px] font-bold uppercase tracking-widest rounded bg-white" data-i18n="hero_badge">
+                    Food Commerce • AI & R&D Case Study • UK Market
+                  </div>
+
+                  <h1 class="text-3xl sm:text-5xl md:text-6xl xl:text-[64px] font-black tracking-tighter text-[#1A1A1A] leading-[1.05]" data-i18n="hero_title">
+                    Pizza Lab — Gamified Commerce & 2D Builder
+                  </h1>
+
+                  <p class="text-base sm:text-lg md:text-xl text-gray-500 leading-relaxed max-w-2xl font-medium tracking-tight" data-i18n="hero_subtitle">
+                    Designing a playful yet ultra-fast pizza ordering experience and 30-day retention loop for independent UK pizzerias squeezed by third-party delivery aggregators.
+                  </p>
+
+                  <!-- CTA Row -->
+                  <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="https://pizza.stanislavdovidenko.com/" target="_blank" class="px-6 md:px-8 py-3.5 md:py-4 bg-brand text-white font-bold rounded-xl hover:shadow-xl hover:shadow-brand/20 transition-all flex items-center gap-2 group text-xs md:text-sm whitespace-nowrap">
+                      <span data-i18n="hero_cta_demo">Open Live Prototype</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                    </a>
+                    <a href="#decisions" class="px-6 md:px-8 py-3.5 md:py-4 bg-white text-gray-700 font-bold rounded-xl border border-gray-200 hover:bg-gray-50 transition-all text-xs md:text-sm whitespace-nowrap" data-i18n="hero_cta_decisions">
+                      Explore UX Decisions
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Right Column (Desktop) / Above Metrics (Tablet & Mobile): Mockup Image -->
+                <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                  <div class="w-full max-w-md lg:max-w-full rounded-2xl md:rounded-3xl   overflow-hidden">
+                    <img
+                      src="images/pizza-lab-hero.png"
+                      alt="Pizza Lab Interactive 2D Builder Prototype"
+                      class="w-full h-auto block object-cover"
+                    />
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Key Metrics Grid (Always full-width below Text & Mockup) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="p-6 md:p-8 space-y-2 bg-white">
+                  <div class="text-3xl lg:text-4xl font-black tracking-tighter text-brand">2 Taps</div>
+                  <div class="text-[10px] md:text-[11px] text-gray-400 font-bold uppercase tracking-[0.2em] leading-tight" data-i18n="stat_1">Order Classic Margherita</div>
+                </div>
+                <div class="p-6 md:p-8 space-y-2 bg-white">
+                  <div class="text-3xl lg:text-4xl font-black tracking-tighter text-dark">14 Annex II</div>
+                  <div class="text-[10px] md:text-[11px] text-gray-400 font-bold uppercase tracking-[0.2em] leading-tight" data-i18n="stat_2">EU/UK Live Allergens</div>
+                </div>
+                <div class="p-6 md:p-8 space-y-2 bg-white">
+                  <div class="text-3xl lg:text-4xl font-black tracking-tighter text-dark">0 ms Lag</div>
+                  <div class="text-[10px] md:text-[11px] text-gray-400 font-bold uppercase tracking-[0.2em] leading-tight" data-i18n="stat_3">2D Layered SVG Engine</div>
+                </div>
+                <div class="p-6 md:p-8 space-y-2 bg-white">
+                  <div class="text-3xl lg:text-4xl font-black tracking-tighter text-basil">30-Day Loop</div>
+                  <div class="text-[10px] md:text-[11px] text-gray-400 font-bold uppercase tracking-[0.2em] leading-tight" data-i18n="stat_4">Zero-Effort Retention</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECT META STRIP -->
+        <section class="border-b border-gray-100 bg-white py-8">
+          <div class="max-w-7xl mx-auto px-4 md:px-10 grid grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="space-y-1">
+              <span class="text-[9px] uppercase font-bold tracking-[0.2em] text-gray-400" data-i18n="meta_role_title">Role & Scope</span>
+              <p class="text-xs md:text-sm font-black text-dark" data-i18n="meta_role_val">Principal Product Designer & Strategist (AI-assisted R&D)</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[9px] uppercase font-bold tracking-[0.2em] text-gray-400" data-i18n="meta_stack_title">Stack & Logic</span>
+              <p class="text-xs md:text-sm font-black text-dark" data-i18n="meta_stack_val">Vanilla JS / Zustand State, Deterministic SVG, Pure Domain</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[9px] uppercase font-bold tracking-[0.2em] text-gray-400" data-i18n="meta_i18n_title">Localization</span>
+              <p class="text-xs md:text-sm font-black text-dark" data-i18n="meta_i18n_val">Dynamic EN / DE (Stress-tested for +35% text length)</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[9px] uppercase font-bold tracking-[0.2em] text-gray-400" data-i18n="meta_status_title">Status</span>
+              <p class="text-xs md:text-sm font-black text-brand" data-i18n="meta_status_val">Phase 2.6 Interactive Web Prototype (Demo Mode)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- CASE SECTIONS -->
+        <div class="max-w-7xl mx-auto px-4 md:px-10 space-y-20 md:space-y-32 pb-24 pt-12">
+
+          <!-- 01: PROBLEM -->
+          <section id="problem" class="scroll-mt-24">
+            <div class="flex items-center gap-4">
+              <div class="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-lg flex items-center justify-center text-white font-black text-xs">01</div>
+              <div class="h-px w-8 md:w-12 bg-gray-200 hidden sm:block"></div>
+              <span class="text-[10px] md:text-[11px] font-black text-gray-400 tracking-[0.25em] uppercase" data-i18n="sec1_tag">Problem Definition</span>
+            </div>
+
+            <div class="mt-8 bg-surface rounded-2xl md:rounded-3xl border border-gray-200/80 p-3 sm:p-6 md:p-12 space-y-8">
+              <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-dark leading-tight" data-i18n="sec1_heading">
+                Independent UK pizzerias are trapped between aggregator margin drain and boring white-label forms.
+              </h2>
+
+              <div class="grid sm:grid-cols-3 gap-6">
+                <div class="p-6 bg-white rounded-2xl border border-gray-200/80 space-y-3 shadow-sm">
+                  <div class="text-brand font-black text-2xl font-sans">25–35%</div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-gray-400" data-i18n="sec1_card1_title">Aggregator Commission</div>
+                  <p class="text-xs text-gray-600 leading-relaxed font-medium" data-i18n="sec1_card1_desc">Third-party delivery apps own the guest relationship, automated Friday notifications, and take up to 35% margin.</p>
+                </div>
+                <div class="p-6 bg-white rounded-2xl border border-gray-200/80 space-y-3 shadow-sm">
+                  <div class="text-dark font-black text-2xl font-sans">Zero Pull</div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-gray-400" data-i18n="sec1_card2_title">Dry Forms</div>
+                  <p class="text-xs text-gray-600 leading-relaxed font-medium" data-i18n="sec1_card2_desc">Standard white-label ordering sites feel like dry spreadsheets with zero emotional engagement before hunger strikes.</p>
+                </div>
+                <div class="p-6 bg-white rounded-2xl border border-gray-200/80 space-y-3 shadow-sm">
+                  <div class="text-dark font-black text-2xl font-sans">8–10 Taps</div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-gray-400" data-i18n="sec1_card3_title">Customizer Fatigue</div>
+                  <p class="text-xs text-gray-600 leading-relaxed font-medium" data-i18n="sec1_card3_desc">Traditional customizers force 8–10 clicks even for a plain Margherita, pushing pragmatic buyers right back to aggregators.</p>
+                </div>
+              </div>
+
+              <div class="p-6 bg-dark text-white rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <span class="text-[9px] font-black uppercase tracking-[0.2em] text-brand" data-i18n="sec1_challenge_label">The Challenge</span>
+                  <p class="text-base md:text-lg font-bold" data-i18n="sec1_challenge_text">Can we build an experience people genuinely enjoy exploring before hunger hits, while still letting hungry buyers order in 2 taps?</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02: CONSTRAINTS & GUARDRAILS -->
+          <section id="constraints" class="scroll-mt-24">
+            <div class="flex items-center gap-4">
+              <div class="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-lg flex items-center justify-center text-white font-black text-xs">02</div>
+              <div class="h-px w-8 md:w-12 bg-gray-200 hidden sm:block"></div>
+              <span class="text-[10px] md:text-[11px] font-black text-gray-400 tracking-[0.25em] uppercase" data-i18n="sec2_tag">Constraints & Guardrails</span>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-px bg-gray-200 border border-gray-200 rounded-2xl md:rounded-3xl overflow-hidden mt-8 shadow-sm">
+              <div class="p-6 md:p-8 bg-white space-y-4">
+                <div class="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-brand font-black text-sm">01</div>
+                <h3 class="text-base font-bold text-dark" data-i18n="sec2_card1_title">Ethical Gamification</h3>
+                <p class="text-xs text-gray-500 leading-relaxed font-medium" data-i18n="sec2_card1_desc">Zero rigged spin-wheels, zero fake scarcity timers, and no spammy referral traps (strictly compliant with UK CMA & EU consumer protection). All perks stem from transparent funding.</p>
+              </div>
+              <div class="p-6 md:p-8 bg-white space-y-4">
+                <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-basil font-black text-sm">02</div>
+                <h3 class="text-base font-bold text-dark" data-i18n="sec2_card2_title">UK/EU Food Safety (14 Allergens)</h3>
+                <p class="text-xs text-gray-500 leading-relaxed font-medium" data-i18n="sec2_card2_desc">Live tracking of all 14 Annex II allergens (strictly differentiating Tree Nuts from Peanuts, plus Soya, Sesame, Sulphites) with mandatory kitchen cross-contamination notices.</p>
+              </div>
+              <div class="p-6 md:p-8 bg-white space-y-4">
+                <div class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-dark font-black text-sm">03</div>
+                <h3 class="text-base font-bold text-dark" data-i18n="sec2_card3_title">Honest Demo Boundaries</h3>
+                <p class="text-xs text-gray-500 leading-relaxed font-medium" data-i18n="sec2_card3_desc">No fake card charges or simulated live kitchens. The prototype explicitly indicates Demo Mode with an isolated testing sandbox to guarantee honest CustDev insights.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03: KEY DECISIONS (A, B, C, D) WITH PROTOTYPE FONTS -->
+          <section id="decisions" class="scroll-mt-24">
+            <div class="flex items-center gap-4">
+              <div class="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-lg flex items-center justify-center text-white font-black text-xs">03</div>
+              <div class="h-px w-8 md:w-12 bg-gray-200 hidden sm:block"></div>
+              <span class="text-[10px] md:text-[11px] font-black text-gray-400 tracking-[0.25em] uppercase" data-i18n="sec3_tag">Key Product & UX Decisions</span>
+            </div>
+
+            <div class="space-y-24 md:space-y-32 mt-12">
+
+              <!-- Decision A: 2D Layered SVG Engine -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+                <div class="lg:col-span-6 space-y-6 min-w-0">
+                  <div class="text-brand font-black text-5xl opacity-10 font-sans">A</div>
+                  <h3 class="text-2xl md:text-3xl lg:text-4xl font-black text-dark tracking-tight" data-i18n="dec_a_title">
+                    2D Layered SVG Visuals Over Heavy 3D
+                  </h3>
+                  <p class="text-sm md:text-base text-gray-600 leading-relaxed font-medium" data-i18n="dec_a_desc">
+                    Instead of heavy WebGL 3D models that slow down mobile browsers and complicate partner menu updates, I engineered a deterministic 2D layered SVG engine (crust → sauce → cheese → meat → vegetables → extras → spices). Pale cheeses include subtle contour strokes to stay visible over white sauces, and spring animations trigger only on newly added layers without resetting scroll position.
+                  </p>
+                  <div class="flex flex-wrap gap-2 pt-2">
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">Deterministic SVG</span>
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">&lt; 15 KB Total Assets</span>
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">Zero Scroll Jump</span>
+                  </div>
+                </div>
+
+                <!-- Prototype A Mockup (Mortadella & Pistachio white-base visual matching label 100%) -->
+                <div class="lg:col-span-6 flex justify-center min-w-0">
+                  <div class="w-full max-w-sm bg-surface p-4 sm:p-6 rounded-3xl border border-gray-200 shadow-xl flex flex-col items-center relative font-proto-sans">
+                    <div class="text-[9px] font-bold tracking-widest uppercase text-gray-400 mb-2 text-center" data-i18n="dec_a_stage_label">Deterministic SVG Layering Demo</div>
+
+                    <div class="w-48 h-48 sm:w-60 sm:h-60 relative flex items-center justify-center my-2">
+                      <!-- Crust Layer -->
+                      <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-[#DFB06E] border-8 border-[#C4863F] shadow-inner relative flex items-center justify-center">
+                        <!-- White Fior di Latte Cream Base -->
+                        <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-[#F4EBD9] border border-[#DFD2B8] flex items-center justify-center relative">
+                          <!-- Pale Mozzarella Layer with subtle contour stroke -->
+                          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#FFFDF5] border border-[#D4C6AE] relative flex items-center justify-center">
+                            <!-- Mortadella Bologna Slices (pale rosy pink + tiny white fat dot) -->
+                            <div class="w-8 h-6 sm:w-9 sm:h-7 rounded-full bg-[#E79B9B] border border-[#C97676] rotate-12 absolute top-2 left-4 sm:left-5 flex items-center justify-center">
+                              <div class="w-1 h-1 rounded-full bg-[#FFF3EE]"></div>
+                            </div>
+                            <div class="w-8 h-6 sm:w-9 sm:h-7 rounded-full bg-[#E79B9B] border border-[#C97676] -rotate-12 absolute bottom-2 right-3 sm:right-4 flex items-center justify-center">
+                              <div class="w-1 h-1 rounded-full bg-[#FFF3EE]"></div>
+                            </div>
+                            <div class="w-8 h-6 sm:w-9 sm:h-7 rounded-full bg-[#E79B9B] border border-[#C97676] rotate-45 absolute top-7 sm:top-8 right-2 flex items-center justify-center">
+                              <div class="w-1 h-1 rounded-full bg-[#FFF3EE]"></div>
+                            </div>
+                            <!-- Crushed Bronte Pistachios -->
+                            <div class="w-2.5 h-1.5 rounded-full bg-[#8BB548] border border-[#5F8228] rotate-45 absolute top-5 left-14"></div>
+                            <div class="w-2.5 h-1.5 rounded-full bg-[#8BB548] border border-[#5F8228] -rotate-12 absolute bottom-8 left-6"></div>
+                            <div class="w-2.5 h-1.5 rounded-full bg-[#8BB548] border border-[#5F8228] rotate-12 absolute bottom-7 right-11"></div>
+                            <div class="w-2.5 h-1.5 rounded-full bg-[#8BB548] border border-[#5F8228] -rotate-45 absolute top-11 right-8"></div>
+                            <!-- Fresh Basil Leaves -->
+                            <div class="w-4 h-6 sm:w-5 sm:h-7 rounded-full bg-basil rotate-45 absolute top-10 left-4 border border-green-900"></div>
+                            <div class="w-5 h-3.5 sm:w-6 sm:h-4 rounded-full bg-basil -rotate-12 absolute bottom-4 left-9 sm:left-11 border border-green-900"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="w-full bg-white p-3.5 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                      <span class="text-sm sm:text-base font-bold text-dark font-proto-serif" data-i18n="dec_a_pizza_name">Mortadella & Pistachio</span>
+                      <span class="text-sm font-bold text-brand tabular-nums font-proto-sans shrink-0">£17.10</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Decision B: 1-Tap Classic Bases -->
+              <div class="grid lg:grid-cols-12 gap-8 lg:gap-16 items-center lg:flex-row-reverse">
+                <div class="lg:col-span-6 space-y-6 lg:order-2">
+                  <div class="text-brand font-black text-5xl opacity-10 font-sans">B</div>
+                  <h3 class="text-2xl md:text-3xl lg:text-4xl font-black text-dark tracking-tight" data-i18n="dec_b_title">
+                    Solving the "Click Tax" with 1-Tap Presets
+                  </h3>
+                  <p class="text-sm md:text-base text-gray-600 leading-relaxed font-medium" data-i18n="dec_b_desc">
+                    To match aggregator speed, I placed 1-tap presets (Classic Margherita, Mortadella & Pistachio, Diavola Hot Honey, Vegan Forest) right inside the builder. A hungry user can load a classic and check out in 2 taps—or tweak any topping (1× Regular / 2× Double with dynamic size-based pricing).
+                  </p>
+                  <div class="flex flex-wrap gap-2 pt-2">
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">1-Tap Preset Bar</span>
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">1x / 2x Multipliers</span>
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">Tabular Nums Pricing</span>
+                  </div>
+                </div>
+
+                <!-- Prototype B Mockup: 1-Tap Mobile Preset Bar Frame -->
+                <div class="lg:col-span-6 flex justify-center lg:order-1">
+                  <div class="w-full max-w-[290px] bg-white border-[6px] border-dark rounded-[40px] p-4 shadow-2xl relative font-proto-sans">
+                    <div class="w-20 h-4 bg-dark mx-auto rounded-b-xl mb-4"></div>
+                    <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2" data-i18n="dec_b_frame_label">Fast Classic Bases</div>
+                    <div class="grid grid-cols-2 gap-2 mb-4">
+                      <div class="p-2.5 bg-orange-50 border-2 border-brand rounded-xl">
+                        <div class="text-sm font-bold text-brand font-proto-serif" data-i18n="dec_b_p1">Margherita</div>
+                        <div class="text-[10px] text-gray-500 font-semibold tabular-nums mt-0.5" data-i18n="dec_b_p1_sub">£12.50 • 2 taps</div>
+                      </div>
+                      <div class="p-2.5 bg-surface border border-gray-200 rounded-xl">
+                        <div class="text-sm font-bold text-dark font-proto-serif" data-i18n="dec_b_p2">Diavola Hot</div>
+                        <div class="text-[10px] text-gray-500 font-semibold tabular-nums mt-0.5" data-i18n="dec_b_p2_sub">£15.20 • 2 taps</div>
+                      </div>
+                    </div>
+                    <div class="p-3 bg-surface rounded-xl space-y-2 border border-gray-100">
+                      <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-dark" data-i18n="dec_b_topping">Fior di Latte</span>
+                        <div class="flex gap-1">
+                          <button class="px-2 py-0.5 bg-brand text-white rounded text-[9px] font-bold">1x</button>
+                          <button class="px-2 py-0.5 bg-gray-200 text-gray-600 rounded text-[9px] font-bold">2x</button>
+                        </div>
+                      </div>
+                    </div>
+                    <button class="w-full mt-4 py-3 bg-brand text-white text-xs font-bold rounded-xl shadow-md tabular-nums flex items-center justify-center gap-1" data-i18n="dec_b_cta">
+                      Order Base • £12.50
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Decision C: Real-Time Dietary & Allergen Safety -->
+              <div class="grid lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+                <div class="lg:col-span-6 space-y-6">
+                  <div class="text-brand font-black text-5xl opacity-10 font-sans">C</div>
+                  <h3 class="text-2xl md:text-3xl lg:text-4xl font-black text-dark tracking-tight" data-i18n="dec_c_title">
+                    Real-Time Dietary & Allergen Intelligence
+                  </h3>
+                  <p class="text-sm md:text-base text-gray-600 leading-relaxed font-medium" data-i18n="dec_c_desc">
+                    Every ingredient carries structured dietary flags (vegan, vegetarian, pork, halal) and EU/UK allergen tags. The stage automatically detects culinary conflicts (e.g., dairy stuffed crust paired with plant-based mozzarella) and highlights watched allergens from the user's profile with a distinct amber warning state—separate from the active selection border.
+                  </p>
+                  <div class="flex flex-wrap gap-2 pt-2">
+                    <span class="px-3 py-1 bg-amber-50 text-amberCustom border border-amber-200 rounded-md text-[10px] font-bold uppercase tracking-wider">14 EU Allergens</span>
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">Culinary Conflict Radar</span>
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">Amber Warning States</span>
+                  </div>
+                </div>
+
+                <!-- Prototype C Mockup: Allergen Conflict Card -->
+                <div class="lg:col-span-6 flex justify-center">
+                  <div class="w-full max-w-sm bg-white p-6 rounded-3xl border border-gray-200 shadow-xl space-y-4 font-proto-sans">
+                    <div class="flex items-start gap-3 p-3 bg-amber-50 border border-amberCustom/30 rounded-xl">
+                      <svg class="w-5 h-5 text-amberCustom shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                      <div class="space-y-0.5">
+                        <div class="text-xs font-bold text-amberCustom uppercase tracking-wide" data-i18n="dec_c_alert_title">Conflict & Allergen Warning</div>
+                        <div class="text-[11px] text-gray-700 leading-tight font-medium" data-i18n="dec_c_alert_desc">Stuffed dairy crust contains milk, but Vegan Mozzarella was selected. Pistachio detected from watched profile.</div>
+                      </div>
+                    </div>
+                    <div class="divide-y divide-gray-100 text-xs">
+                      <div class="py-2.5 flex justify-between items-center">
+                        <span class="font-bold text-dark" data-i18n="dec_c_item1">Cereals containing Gluten (Crust)</span>
+                        <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 bg-gray-100 rounded text-gray-600">Annex II</span>
+                      </div>
+                      <div class="py-2.5 flex justify-between items-center">
+                        <span class="font-bold text-dark" data-i18n="dec_c_item2">Milk / Lactose (Stuffed Edge)</span>
+                        <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 bg-amber-100 text-amberCustom rounded" data-i18n="dec_c_tag2">Conflict</span>
+                      </div>
+                      <div class="py-2.5 flex justify-between items-center">
+                        <span class="font-bold text-dark" data-i18n="dec_c_item3">Pistachio (Tree Nuts)</span>
+                        <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 bg-amberCustom text-white rounded" data-i18n="dec_c_tag3">Watched</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Decision D: Pizzeria Owner Demo View -->
+              <div class="grid lg:grid-cols-12 gap-8 lg:gap-16 items-center lg:flex-row-reverse">
+                <div class="lg:col-span-6 space-y-6 lg:order-2">
+                  <div class="text-brand font-black text-5xl opacity-10 font-sans">D</div>
+                  <h3 class="text-2xl md:text-3xl lg:text-4xl font-black text-dark tracking-tight" data-i18n="dec_d_title">
+                    Pizzeria Owner Demo View (30-Day Zero-Effort Retention)
+                  </h3>
+                  <p class="text-sm md:text-base text-gray-600 leading-relaxed font-medium" data-i18n="dec_d_desc">
+                    From operator interviews, the real B2B selling point isn't just a builder—it is whether first-time direct guests return within 30 days without manual owner marketing. The prototype includes an Owner Demo View illustrating the 30-day repeat target, QR box-topper acquisition concept, and a live demo order inbox synced with the customer checkout across 7 order statuses.
+                  </p>
+                  <div class="flex flex-wrap gap-2 pt-2">
+                    <span class="px-3 py-1 bg-green-50 text-basil border border-green-200 rounded-md text-[10px] font-bold uppercase tracking-wider">30-Day Cohort Loop</span>
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">QR Box-Topper Hook</span>
+                    <span class="px-3 py-1 bg-surface border border-gray-200 text-dark rounded-md text-[10px] font-bold uppercase tracking-wider">7 Synced Statuses</span>
+                  </div>
+                </div>
+
+                <!-- Prototype D Mockup: Owner Terminal Live Screen -->
+                <div class="lg:col-span-6 flex justify-center lg:order-1">
+                  <div class="w-full max-w-sm bg-dark text-white p-6 rounded-3xl border border-gray-800 shadow-2xl space-y-4 font-proto-sans">
+                    <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                      <div class="text-xs font-bold uppercase tracking-wider text-brand" data-i18n="dec_d_header">Pizzeria Owner View</div>
+                      <span class="text-[9px] bg-basil/30 text-green-400 px-2.5 py-0.5 rounded font-mono font-bold" data-i18n="dec_d_live">Synced Live</span>
+                    </div>
+                    <div class="space-y-3">
+                      <div class="p-3 bg-gray-900 rounded-xl border border-gray-800 flex justify-between items-center">
+                        <div>
+                          <div class="text-sm font-bold text-white font-proto-serif" data-i18n="dec_d_order_title">Order #1048 • Direct Web</div>
+                          <div class="text-[11px] text-gray-400 mt-0.5" data-i18n="dec_d_order_sub">Diavola + Hot Honey (2 taps)</div>
+                        </div>
+                        <span class="px-2 py-1 bg-brand text-white text-[9px] font-bold uppercase rounded shrink-0" data-i18n="dec_d_order_status">In Oven</span>
+                      </div>
+                      <div class="p-3 bg-gray-900 rounded-xl border border-gray-800 flex justify-between items-center">
+                        <div>
+                          <div class="text-xs font-bold text-white" data-i18n="dec_d_retention_label">30-Day Return Target</div>
+                          <div class="text-[10px] text-gray-400" data-i18n="dec_d_retention_sub">QR Box-Topper Campaign</div>
+                        </div>
+                        <span class="text-basil font-bold text-sm tabular-nums">34.0%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- 04: DESIGN SYSTEM & TYPOGRAPHY SPECIMEN -->
+          <section id="system" class="scroll-mt-24">
+            <div class="flex items-center gap-4">
+              <div class="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-lg flex items-center justify-center text-white font-black text-xs">04</div>
+              <div class="h-px w-8 md:w-12 bg-gray-200 hidden sm:block"></div>
+              <span class="text-[10px] md:text-[11px] font-black text-gray-400 tracking-[0.25em] uppercase" data-i18n="sec4_tag">Design System & Localization</span>
+            </div>
+
+            <!-- Typography & Style Showcase -->
+            <div class="mt-8 bg-surface rounded-2xl md:rounded-3xl border border-gray-200/80 p-3 sm:p-6 md:p-12 space-y-10">
+              <div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-brand" data-i18n="sec4_specimen_badge">Live Design System Typography</span>
+                <h3 class="text-2xl md:text-3xl font-black text-dark mt-1" data-i18n="sec4_specimen_title">Fraunces Editorial Serif × Plus Jakarta Sans Tabular</h3>
+              </div>
+
+              <!-- Typography Specimen Cards (Uses Fraunces/Plus Jakarta Sans in EN, Vollkorn/Manrope analogs in RU) -->
+              <div class="grid lg:grid-cols-2 gap-8">
+
+                <!-- Card 1: Display & Signature Recipe Serif -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl border border-gray-200/80 space-y-4">
+                  <div class="flex justify-between items-center text-xs text-gray-400 font-bold uppercase tracking-wider border-b border-gray-100 pb-2 gap-2">
+                    <span data-i18n="sec4_serif_label">Display & Signature Recipes</span>
+                    <span class="text-brand font-black text-right" data-i18n="sec4_serif_badge">Fraunces</span>
+                  </div>
+                  <div class="space-y-1.5 py-1">
+                    <div class="font-proto-serif text-2xl sm:text-3xl font-bold text-dark leading-tight" data-i18n="sec4_serif_sample_title">
+                      Artisanal Margherita Verace
+                    </div>
+                    <div class="font-proto-serif text-base sm:text-lg text-gray-600 font-semibold" data-i18n="sec4_serif_sample_sub">
+                      Slow-fermented dough, San Marzano D.O.P., fresh basil.
+                    </div>
+                  </div>
+                  <p class="text-xs text-gray-500 leading-relaxed font-medium" data-i18n="sec4_serif_desc">
+                    Fraunces adds warm artisanal bakery heritage to pizza titles and signature recipe cards, replacing sterile SaaS templates.
+                  </p>
+                </div>
+
+                <!-- Card 2: Interface & Tabular Pricing Sans -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl border border-gray-200/80 space-y-4">
+                  <div class="flex justify-between items-center text-xs text-gray-400 font-bold uppercase tracking-wider border-b border-gray-100 pb-2 gap-2">
+                    <span data-i18n="sec4_sans_label">Interface & Tabular Pricing</span>
+                    <span class="text-brand font-black text-right" data-i18n="sec4_sans_badge">Plus Jakarta Sans</span>
+                  </div>
+                  <div class="space-y-2.5 py-1 font-proto-sans">
+                    <div class="flex justify-between items-baseline">
+                      <span class="text-sm font-semibold text-gray-700" data-i18n="sec4_sans_row1">Margherita 12"</span>
+                      <span class="font-bold text-xl text-dark tabular-nums">£12.50</span>
+                    </div>
+                    <div class="flex justify-between items-baseline">
+                      <span class="text-sm font-semibold text-gray-700" data-i18n="sec4_sans_row2">Mortadella 16" (Double Cheese)</span>
+                      <span class="font-bold text-xl text-brand tabular-nums">£18.25</span>
+                    </div>
+                  </div>
+                  <p class="text-xs text-gray-500 leading-relaxed font-medium" data-i18n="sec4_sans_desc">
+                    Plus Jakarta Sans configured with tabular-nums ensures zero horizontal price jitter during live crust size or topping switches.
+                  </p>
+                </div>
+
+              </div>
+
+              <!-- Color Palette & Internationalization Cards -->
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="p-6 bg-white space-y-3">
+                  <div class="text-xs font-black uppercase tracking-wider text-dark" data-i18n="sec4_palette_title">Warm Bakery Palette</div>
+                  <p class="text-xs text-gray-500 leading-relaxed font-medium" data-i18n="sec4_palette_desc">#FAF7F2 (Flour Cream), #C73A24 (WCAG AA San Marzano Red), #266337 (Basil), and #D9922B (Amber Alert).</p>
+                  <div class="flex gap-2 pt-1">
+                    <div class="w-6 h-6 rounded-full bg-surface border border-gray-300" title="#FAF7F2"></div>
+                    <div class="w-6 h-6 rounded-full bg-brand" title="#C73A24"></div>
+                    <div class="w-6 h-6 rounded-full bg-basil" title="#266337"></div>
+                    <div class="w-6 h-6 rounded-full bg-amberCustom" title="#D9922B"></div>
+                  </div>
+                </div>
+
+                <div class="p-6 bg-white space-y-3">
+                  <div class="text-xs font-black uppercase tracking-wider text-dark" data-i18n="sec4_i18n_card_title">EN ↔ DE Dictionary</div>
+                  <p class="text-xs text-gray-500 leading-relaxed font-medium" data-i18n="sec4_i18n_card_desc">Zero hardcoded strings. Full live localization across 14 allergens, dietary attributes, and kitchen order states.</p>
+                </div>
+
+                <div class="p-6 bg-white space-y-3 sm:col-span-2 lg:col-span-1">
+                  <div class="text-xs font-black uppercase tracking-wider text-dark" data-i18n="sec4_german_buffer_title">+35% German Expansion Buffer</div>
+                  <p class="text-xs text-gray-500 leading-relaxed font-medium" data-i18n="sec4_german_buffer_desc">All button paddings and card badges are architected to accommodate lengthy German compound words without clipping.</p>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- 05: CUSTDEV SIGNALS, OUTCOME & NEXT STEPS -->
+          <section id="outcome" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-4">
+              <div class="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-lg flex items-center justify-center text-white font-black text-xs">05</div>
+              <div class="h-px w-8 md:w-12 bg-gray-200 hidden sm:block"></div>
+              <span class="text-[10px] md:text-[11px] font-black text-gray-400 tracking-[0.25em] uppercase" data-i18n="sec5_tag">CustDev Signals & Next Steps</span>
+            </div>
+
+            <!-- Anonymized Early CustDev Signals -->
+            <div class="bg-surface rounded-2xl md:rounded-3xl border border-gray-200/80 p-4 sm:p-6 md:p-10 space-y-6">
+              <div class="space-y-1">
+                <span class="text-[10px] font-black uppercase tracking-widest text-brand" data-i18n="custdev_badge">Field Validation</span>
+                <h3 class="text-xl md:text-2xl font-black text-dark" data-i18n="custdev_title">Early CustDev Signals (UK Operators & Tech Users)</h3>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-5">
+                <div class="p-5 bg-white rounded-2xl border border-gray-200/80 space-y-2">
+                  <div class="text-xs font-black uppercase tracking-wider text-basil" data-i18n="custdev_1_title">01 • 30-Day Return & No New Tablets</div>
+                  <p class="text-xs text-gray-600 leading-relaxed font-medium" data-i18n="custdev_1_desc">UK operators don't buy a standalone builder and reject extra counter hardware — they care about 30-day repeat orders with zero manual work, 2-mile pickup radius, and combo upsells.</p>
+                </div>
+                <div class="p-5 bg-white rounded-2xl border border-gray-200/80 space-y-2">
+                  <div class="text-xs font-black uppercase tracking-wider text-brand" data-i18n="custdev_2_title">02 • Box Flyers Need a Game Hook</div>
+                  <p class="text-xs text-gray-600 leading-relaxed font-medium" data-i18n="custdev_2_desc">Plain discount flyers on pizza boxes get binned once the diner is fed; any QR hook needs an immediate game or utility reason to stay on the table until next time.</p>
+                </div>
+                <div class="p-5 bg-white rounded-2xl border border-gray-200/80 space-y-2">
+                  <div class="text-xs font-black uppercase tracking-wider text-dark" data-i18n="custdev_3_title">03 • 2-Tap Speed & API Readiness</div>
+                  <p class="text-xs text-gray-600 leading-relaxed font-medium" data-i18n="custdev_3_desc">Pragmatic buyers refuse 8 clicks for a Margherita (leading to our 1-tap Classic Bases bar), while power users increasingly expect clean REST APIs / llms.txt alongside the UI.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Final Outcome & Next Steps Card -->
+            <div class="bg-dark text-white rounded-3xl p-6 sm:p-10 md:p-14 space-y-8">
+              <div class="max-w-3xl space-y-4">
+                <span class="inline-block px-3 py-1 bg-brand text-white text-[9px] font-bold uppercase tracking-widest rounded" data-i18n="sec5_badge">
+                  Phase 2.6 Ready
+                </span>
+                <h3 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight" data-i18n="sec5_title">
+                  Interactive Prototype Ready for Live Validation & Native Porting
+                </h3>
+                <p class="text-sm md:text-base text-gray-400 leading-relaxed font-medium" data-i18n="sec5_desc">
+                  The Phase 2.6 prototype is live as a single-file mobile-first web experience for stakeholder demos and user testing. Pure calculation logic (pricing, allergen aggregation, partner stock compatibility, cart validation, and order state transitions) is decoupled from the UI, ready to port directly into TypeScript + React Native (Expo).
+                </p>
+                <div class="pt-2 border-t border-gray-800 space-y-1.5">
+                  <span class="text-[10px] font-black uppercase tracking-widest text-brand" data-i18n="sec5_next_label">Next Step</span>
+                  <p class="text-xs md:text-sm text-gray-300 leading-relaxed font-medium" data-i18n="sec5_next_desc">
+                    Phase 3: Port decoupled domain logic into React Native (Expo + TypeScript), validate 30-day retention on a focused 3–5 pizzeria UK cluster, and activate the prepared German (de-DE) localization for EU testing.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-4 pt-4 border-t border-gray-800">
+                <a href="https://pizza.stanislavdovidenko.com/" target="_blank" class="px-6 py-3.5 bg-brand text-white font-bold rounded-xl hover:bg-brand/90 transition-all text-xs uppercase tracking-wider flex items-center gap-2">
+                  <span data-i18n="sec5_btn">Open Live App Prototype</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                </a>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="py-8 px-6 md:px-10 flex flex-col md:flex-row items-center justify-between border-t border-gray-100 bg-white text-[9px] md:text-[10px] font-bold text-gray-400 gap-6 uppercase tracking-[0.2em] text-center md:text-left">
+        <span data-i18n="footer_title">Pizza Lab • Strategy-Driven Product Design Case Study</span>
+        <div class="flex flex-wrap justify-center gap-6 md:gap-8">
+          <a href="https://linkedin.com/in/stasdodesign" target="_blank" class="hover:text-brand transition-colors">LinkedIn</a>
+          <a href="https://t.me/StasDoDesign" target="_blank" class="hover:text-brand transition-colors">Telegram</a>
+          <span class="opacity-50">Stanislav Dovidenko</span>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- FLOATING SCROLL TO TOP BUTTON -->
+  <button id="scrollToTopBtn" onclick="scrollToTop()" class="fixed bottom-6 right-5 sm:bottom-10 sm:right-10 z-50 w-12 h-12 bg-[#1A1A1A] text-white rounded-full flex items-center justify-center shadow-2xl hover:bg-brand transition-all duration-300 group opacity-0 pointer-events-none translate-y-4" aria-label="Scroll to top">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up group-hover:-translate-y-1 transition-transform" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>
+  </button>
+
+  <!-- UNIFIED SCRIPT: I18N, TABLET MENU & SCROLL-TO-TOP -->
+  <script>
+    const I18N_DICTIONARY = {
+      en: {
+        nav_problem: "Context",
+        nav_constraints: "Guardrails",
+        nav_decisions: "Decisions",
+        nav_system: "Design System",
+        nav_outcome: "Outcome",
+        nav_demo_btn: "Demo",
+        mobile_lang_label: "Language:",
+        mobile_demo_btn: "Open Live Prototype",
+
+        hero_badge: "Food Commerce • AI & R&D Case Study • UK Market",
+        hero_title: "Pizza Lab — Gamified Commerce & 2D Builder",
+        hero_subtitle: "Designing a playful yet ultra-fast pizza ordering experience and 30-day retention loop for independent UK pizzerias squeezed by third-party delivery aggregators.",
+        hero_cta_demo: "Open Live Prototype",
+        hero_cta_decisions: "Explore UX Decisions",
+
+        stat_1: "Order Classic Margherita",
+        stat_2: "EU/UK Live Allergens",
+        stat_3: "2D Layered SVG Engine",
+        stat_4: "Zero-Effort Retention",
+
+        meta_role_title: "Role & Scope",
+        meta_role_val: "Principal Product Designer & Strategist (AI-assisted R&D)",
+        meta_stack_title: "Stack & Logic",
+        meta_stack_val: "Vanilla JS / Zustand State, Deterministic SVG, Pure Domain",
+        meta_i18n_title: "Localization",
+        meta_i18n_val: "Dynamic EN / DE (Stress-tested for +35% text length)",
+        meta_status_title: "Status",
+        meta_status_val: "Phase 2.6 Interactive Web Prototype (Demo Mode)",
+
+        sec1_tag: "Problem Definition",
+        sec1_heading: "Independent UK pizzerias are trapped between aggregator margin drain and boring white-label forms.",
+        sec1_card1_title: "Aggregator Commission",
+        sec1_card1_desc: "Third-party delivery apps own the guest relationship, automated Friday notifications, and take up to 35% margin.",
+        sec1_card2_title: "Dry Forms",
+        sec1_card2_desc: "Standard white-label ordering sites feel like dry spreadsheets with zero emotional engagement before hunger strikes.",
+        sec1_card3_title: "Customizer Fatigue",
+        sec1_card3_desc: "Traditional customizers force 8–10 clicks even for a plain Margherita, pushing pragmatic buyers right back to aggregators.",
+        sec1_challenge_label: "The Challenge",
+        sec1_challenge_text: "Can we build an experience people genuinely enjoy exploring before hunger hits, while still letting hungry buyers order in 2 taps?",
+
+        sec2_tag: "Constraints & Guardrails",
+        sec2_card1_title: "Ethical Gamification",
+        sec2_card1_desc: "Zero rigged spin-wheels, zero fake scarcity timers, and no spammy referral traps (strictly compliant with UK CMA & EU consumer protection). All perks stem from transparent funding.",
+        sec2_card2_title: "UK/EU Food Safety (14 Allergens)",
+        sec2_card2_desc: "Live tracking of all 14 Annex II allergens (strictly differentiating Tree Nuts from Peanuts, plus Soya, Sesame, Sulphites) with mandatory kitchen cross-contamination notices.",
+        sec2_card3_title: "Honest Demo Boundaries",
+        sec2_card3_desc: "No fake card charges or simulated live kitchens. The prototype explicitly indicates Demo Mode with an isolated testing sandbox to guarantee honest CustDev insights.",
+
+        sec3_tag: "Key Product & UX Decisions",
+        dec_a_title: "2D Layered SVG Visuals Over Heavy 3D",
+        dec_a_desc: "Instead of heavy WebGL 3D models that slow down mobile browsers and complicate partner menu updates, I engineered a deterministic 2D layered SVG engine (crust → sauce → cheese → meat → vegetables → extras → spices). Pale cheeses include subtle contour strokes to stay visible over white sauces, and spring animations trigger only on newly added layers without resetting scroll position.",
+        dec_a_stage_label: "Deterministic SVG Layering Demo",
+        dec_a_pizza_name: "Mortadella & Pistachio",
+
+        dec_b_title: "Solving the \"Click Tax\" with 1-Tap Presets",
+        dec_b_desc: "To match aggregator speed, I placed 1-tap presets (Classic Margherita, Mortadella & Pistachio, Diavola Hot Honey, Vegan Forest) right inside the builder. A hungry user can load a classic and check out in 2 taps—or tweak any topping (1× Regular / 2× Double with dynamic size-based pricing).",
+        dec_b_frame_label: "Fast Classic Bases",
+        dec_b_p1: "Margherita",
+        dec_b_p1_sub: "£12.50 • 2 taps",
+        dec_b_p2: "Diavola Hot",
+        dec_b_p2_sub: "£15.20 • 2 taps",
+        dec_b_topping: "Fior di Latte",
+        dec_b_cta: "Order Base • £12.50",
+
+        dec_c_title: "Real-Time Dietary & Allergen Intelligence",
+        dec_c_desc: "Every ingredient carries structured dietary flags (vegan, vegetarian, pork, halal) and EU/UK allergen tags. The stage automatically detects culinary conflicts (e.g., dairy stuffed crust paired with plant-based mozzarella) and highlights watched allergens from the user's profile with a distinct amber warning state—separate from the active selection border.",
+        dec_c_alert_title: "Conflict & Allergen Warning",
+        dec_c_alert_desc: "Stuffed dairy crust contains milk, but Vegan Mozzarella was selected. Pistachio detected from watched profile.",
+        dec_c_item1: "Cereals containing Gluten (Crust)",
+        dec_c_item2: "Milk / Lactose (Stuffed Edge)",
+        dec_c_item3: "Pistachio (Tree Nuts)",
+        dec_c_tag2: "Conflict",
+        dec_c_tag3: "Watched",
+
+        dec_d_title: "Pizzeria Owner Demo View (30-Day Zero-Effort Retention)",
+        dec_d_desc: "From operator interviews, the real B2B selling point isn't just a builder—it is whether first-time direct guests return within 30 days without manual owner marketing. The prototype includes an Owner Demo View illustrating the 30-day repeat target, QR box-topper acquisition concept, and a live demo order inbox synced with the customer checkout across 7 order statuses.",
+        dec_d_header: "Pizzeria Owner View",
+        dec_d_live: "Synced Live",
+        dec_d_order_title: "Order #1048 • Direct Web",
+        dec_d_order_sub: "Diavola + Hot Honey (2 taps)",
+        dec_d_order_status: "In Oven",
+        dec_d_retention_label: "30-Day Return Target",
+        dec_d_retention_sub: "QR Box-Topper Campaign",
+
+        sec4_tag: "Design System & Localization",
+        sec4_specimen_badge: "Live Design System Typography",
+        sec4_specimen_title: "Fraunces Editorial Serif × Plus Jakarta Sans Tabular",
+        sec4_serif_label: "Display & Signature Recipes",
+        sec4_serif_badge: "Fraunces",
+        sec4_serif_sample_title: "Artisanal Margherita Verace",
+        sec4_serif_sample_sub: "Slow-fermented dough, San Marzano D.O.P., fresh basil.",
+        sec4_serif_desc: "Fraunces adds warm artisanal bakery heritage to pizza titles and signature recipe cards, replacing sterile SaaS templates.",
+        sec4_sans_label: "Interface & Tabular Pricing",
+        sec4_sans_badge: "Plus Jakarta Sans",
+        sec4_sans_row1: "Margherita 12\"",
+        sec4_sans_row2: "Mortadella 16\" (Double Cheese)",
+        sec4_sans_desc: "Plus Jakarta Sans configured with tabular-nums ensures zero horizontal price jitter during live crust size or topping switches.",
+        sec4_palette_title: "Warm Bakery Palette",
+        sec4_palette_desc: "#FAF7F2 (Flour Cream), #C73A24 (WCAG AA San Marzano Red), #266337 (Basil), and #D9922B (Amber Alert).",
+        sec4_i18n_card_title: "EN ↔ DE Dictionary",
+        sec4_i18n_card_desc: "Zero hardcoded strings. Full live localization across 14 allergens, dietary attributes, and kitchen order states.",
+        sec4_german_buffer_title: "+35% German Expansion Buffer",
+        sec4_german_buffer_desc: "All button paddings and card badges are architected to accommodate lengthy German compound words without clipping.",
+
+        sec5_tag: "CustDev Signals & Next Steps",
+        custdev_badge: "Field Validation",
+        custdev_title: "Early CustDev Signals (UK Operators & Tech Users)",
+        custdev_1_title: "01 • 30-Day Return & No New Tablets",
+        custdev_1_desc: "UK operators don't buy a standalone builder and reject extra counter hardware — they care about 30-day repeat orders with zero manual work, 2-mile pickup radius, and combo upsells.",
+        custdev_2_title: "02 • Box Flyers Need a Game Hook",
+        custdev_2_desc: "Plain discount flyers on pizza boxes get binned once the diner is fed; any QR hook needs an immediate game or utility reason to stay on the table until next time.",
+        custdev_3_title: "03 • 2-Tap Speed & API Readiness",
+        custdev_3_desc: "Pragmatic buyers refuse 8 clicks for a Margherita (leading to our 1-tap Classic Bases bar), while power users increasingly expect clean REST APIs / llms.txt alongside the UI.",
+
+        sec5_badge: "Phase 2.6 Ready",
+        sec5_title: "Interactive Prototype Ready for Live Validation & Native Porting",
+        sec5_desc: "The Phase 2.6 prototype is live as a single-file mobile-first web experience for stakeholder demos and user testing. Pure calculation logic (pricing, allergen aggregation, partner stock compatibility, cart validation, and order state transitions) is decoupled from the UI, ready to port directly into TypeScript + React Native (Expo).",
+        sec5_next_label: "Next Step",
+        sec5_next_desc: "Phase 3: Port decoupled domain logic into React Native (Expo + TypeScript), validate 30-day retention on a focused 3–5 pizzeria UK cluster, and activate the prepared German (de-DE) localization for EU testing.",
+        sec5_btn: "Open Live App Prototype",
+        footer_title: "Pizza Lab • Strategy-Driven Product Design Case Study"
+      },
+      ru: {
+        nav_problem: "Контекст",
+        nav_constraints: "Ограничения",
+        nav_decisions: "UX Решения",
+        nav_system: "Дизайн-система",
+        nav_outcome: "Результат",
+        nav_demo_btn: "Демо",
+        mobile_lang_label: "Язык:",
+        mobile_demo_btn: "Открыть живой прототип",
+
+        hero_badge: "Фудтех • AI & R&D Прототип • Рынок Великобритании",
+        hero_title: "Pizza Lab — Игровой фудтех & 2D-конструктор пиццы",
+        hero_subtitle: "Проектирование быстрого конструктора заказа и 30-дневного сценария возврата гостей для независимых пиццерий Великобритании в противовес агрегаторам с 35% комиссией.",
+        hero_cta_demo: "Открыть живой прототип",
+        hero_cta_decisions: "Изучить UX-решения",
+
+        stat_1: "Заказ классики в 2 клика",
+        stat_2: "14 обязательных аллергенов",
+        stat_3: "2D SVG движок без задержек",
+        stat_4: "Возврат без ручного спама",
+
+        meta_role_title: "Роль и охват",
+        meta_role_val: "Principal Product Designer & Product Strategist (AI-assisted R&D)",
+        meta_stack_title: "Архитектура",
+        meta_stack_val: "Изолированная доменная логика, Zustand-хранилище, слои SVG",
+        meta_i18n_title: "Локализация",
+        meta_i18n_val: "Полная поддержка EN / DE (буфер +35% на длину слов)",
+        meta_status_title: "Статус проекта",
+        meta_status_val: "Фаза 2.6 — Интерактивный веб-прототип (Demo Mode)",
+
+        sec1_tag: "Проблема и контекст",
+        sec1_heading: "Независимые пиццерии Великобритании зажаты между комиссией агрегаторов и сухими скучными формами заказа.",
+        sec1_card1_title: "Комиссия агрегаторов",
+        sec1_card1_desc: "Агрегаторы забирают 25–35% маржи, контролируют прямой контакт с гостем и автоматические пятничные пуши.",
+        sec1_card2_title: "Сухие сайты-таблицы",
+        sec1_card2_desc: "Обычные white-label сайты выглядят как утилитарные бланки — в них нет эмоциональной вовлеченности до момента острого голода.",
+        sec1_card3_title: "Налог на клики",
+        sec1_card3_desc: "Классические конструкторы заставляют нажимать 8–10 кнопок даже ради базовой «Маргариты», вынуждая прагматичных гостей уходить обратно в агрегаторы.",
+        sec1_challenge_label: "Ключевая задача",
+        sec1_challenge_text: "Как создать продукт, в котором увлекательно экспериментировать с рецептами до чувства голода, но позволить оформить классический заказ в 2 клика?",
+
+        sec2_tag: "Ограничения и безопасность",
+        sec2_card1_title: "Этичная геймификация",
+        sec2_card1_desc: "Никаких подкрученных рулеток, искусственных таймеров дефицита и спама контактов. Все механики строго соответствуют законам о защите прав потребителей UK/EU.",
+        sec2_card2_title: "Пищевая безопасность (14 аллергенов)",
+        sec2_card2_desc: "Живой расчет всех 14 групп аллергенов ЕС/UK (разделение древесных орехов и арахиса, соя, кунжут, сульфиты) и обязательное предупреждение о перекрестном контакте.",
+        sec2_card3_title: "Честная демо-среда",
+        sec2_card3_desc: "Никаких симулированных списаний денег или выдуманных курьеров. Прототип прозрачно маркирован как Demo Mode для чистоты CustDev-исследований.",
+
+        sec3_tag: "Ключевые продуктовые и UX-решения",
+        dec_a_title: "Многослойный 2D-движок на SVG вместо тяжелого 3D",
+        dec_a_desc: "Вместо тяжелых 3D-моделей на WebGL, замедляющих мобильный браузер и удорожающих добавление новых ингредиентов партнерами, реализован детерминированный 2D-рендер слоев (тесто → соус → сыр → мясо → овощи → допы → специи). Светлые сыры получили тонкую контурную обводку, чтобы оставаться читаемыми на белом соусе, а анимация запускается точечно без сброса прокрутки.",
+        dec_a_stage_label: "Демо послойного SVG-рендера",
+        dec_a_pizza_name: "Мортаделла и фисташка",
+
+        dec_b_title: "Быстрые классические основы в 1 нажатие",
+        dec_b_desc: "Чтобы не проигрывать агрегаторам по скорости, прямо в конструкторе добавлена полоса готовых основ (Classic Margherita, Mortadella & Pistachio, Diavola Hot Honey, Vegan Forest). Гость может выбрать классику и сразу перейти к заказу за 2 клика — либо доработать её любыми топпингами с переключением 1× и 2× порции и живым пересчетом цены.",
+        dec_b_frame_label: "Готовые основы пицц",
+        dec_b_p1: "Маргарита",
+        dec_b_p1_sub: "£12.50 • 2 клика",
+        dec_b_p2: "Дьявола Хот",
+        dec_b_p2_sub: "£15.20 • 2 клика",
+        dec_b_topping: "Сыр Фиор ди Латте",
+        dec_b_cta: "Заказать основу • £12.50",
+
+        dec_c_title: "Живой контроль диет и аллергенов",
+        dec_c_desc: "Каждый компонент несет диетические метки (vegan, vegetarian, pork, halal) и аллергены. Конструктор автоматически ловит конфликты (например, сырный бортик с молоком при выборе веганского сыра) и подсвечивает отмеченные в профиле аллергены отдельным янтарным предупреждением, не смешивая его с рамкой выбора.",
+        dec_c_alert_title: "Конфликт ингредиентов и аллерген",
+        dec_c_alert_desc: "Сырный борт содержит молоко при веганской моцарелле. В фисташках обнаружен аллерген из профиля.",
+        dec_c_item1: "Злаки с глютеном (Тесто)",
+        dec_c_item2: "Молоко / Лактоза (Сырный борт)",
+        dec_c_item3: "Фисташки (Древесные орехи)",
+        dec_c_tag2: "Конфликт",
+        dec_c_tag3: "В профиле",
+
+        dec_d_title: "Экран владельца пиццерии (30-дневный возврат гостя)",
+        dec_d_desc: "По итогам интервью с рестораторами стало понятно: пиццерии важен не конструктор сам по себе, а повторный возврат гостя в течение 30 дней без ручного маркетинга со стороны владельца. В прототип добавлена демо-панель владельца со счетчиком 30-дневного возврата, концепцией QR-вкладыша на коробки и лентой входящих заказов по 7 статусам.",
+        dec_d_header: "Панель владельца пиццерии",
+        dec_d_live: "Синхронизировано",
+        dec_d_order_title: "Заказ #1048 • Прямой сайт",
+        dec_d_order_sub: "Дьявола + острый мед (2 клика)",
+        dec_d_order_status: "В печи",
+        dec_d_retention_label: "Цель 30-дневного возврата",
+        dec_d_retention_sub: "QR-кампания на коробках",
+
+        sec4_tag: "Дизайн-система и локализация",
+        sec4_specimen_badge: "Типографическая пара дизайн-системы",
+        sec4_specimen_title: "Крафтовый Fraunces (Vollkorn в RU) × Plus Jakarta Sans (Manrope в RU)",
+        sec4_serif_label: "Заголовки и рецепты пицц",
+        sec4_serif_badge: "Vollkorn (аналог Fraunces)",
+        sec4_serif_sample_title: "Ремесленная Маргарита Вераче",
+        sec4_serif_sample_sub: "Долгая ферментация теста, томаты Сан-Марцано, свежий базилик.",
+        sec4_serif_desc: "В английском продукте используется Fraunces; для русской версии применен кириллический аналог Vollkorn с теплой «хлебной» эстетикой пекарни.",
+        sec4_sans_label: "Интерфейс и табличные цены",
+        sec4_sans_badge: "Manrope (аналог Jakarta)",
+        sec4_sans_row1: "Маргарита 30 см",
+        sec4_sans_row2: "Мортаделла 40 см (Двойной сыр)",
+        sec4_sans_desc: "Кириллический аналог Plus Jakarta Sans — Manrope с включенным tabular-nums полностью убирает скачки цены при переключении порций.",
+        sec4_palette_title: "Теплая палитра пекарни",
+        sec4_palette_desc: "#FAF7F2 (мучной крем), #C73A24 (томат сан-марцано WCAG AA), #266337 (базилик) и #D9922B (янтарный алерт).",
+        sec4_i18n_card_title: "Словарь EN ↔ DE",
+        sec4_i18n_card_desc: "Полное отсутствие жестко зашитого текста. Вся терминология 14 аллергенов, диет и статусов вынесена в чистый словарь.",
+        sec4_german_buffer_title: "Буфер +35% на немецкий язык",
+        sec4_german_buffer_desc: "Сетка компонентов заранее рассчитана на удлинение немецких составных слов без поломки интерфейса.",
+
+        sec5_tag: "Сигналы CustDev и следующий шаг",
+        custdev_badge: "Полевая проверка",
+        custdev_title: "Первые сигналы CustDev (операторы общепита в UK и тех-пользователи)",
+        custdev_1_title: "01 • Возврат за 30 дней и 0 лишних планшетов",
+        custdev_1_desc: "Пиццериям не нужен «еще один конструктор» и новый планшет на стойке — им критичны повторные заказы за 30 дней без ручной работы, самовывоз в радиусе 2 миль и допродажи комбо.",
+        custdev_2_title: "02 • Коробке нужна игровая причина остаться",
+        custdev_2_desc: "Обычные скидочные листовки на коробке сытый клиент сразу выкидывает в мусор — QR-механике нужна игра или понятная причина остаться на столе до следующего раза.",
+        custdev_3_title: "03 • Скорость в 2 клика и готовность к API",
+        custdev_3_desc: "Прагматичные покупатели не готовы делать 8 кликов ради Маргариты (так появилась полоса 1-тапных основ), а продвинутые пользователи ждут чистый REST API / llms.txt.",
+
+        sec5_badge: "Фаза 2.6 готова",
+        sec5_title: "Интерактивный прототип готов к тестам и нативному переносу",
+        sec5_desc: "Прототип Фазы 2.6 работает в браузере как единое мобильное веб-приложение для живых демонстраций и CustDev-тестов. Чистая бизнес-логика (расчет цен, проверка совместимости с меню партнеров, валидация корзины и переходы статусов) полностью отделена от интерфейса и готова к переносу в TypeScript + React Native (Expo).",
+        sec5_next_label: "Следующий шаг",
+        sec5_next_desc: "Фаза 3: Перенос доменной логики в React Native (Expo + TypeScript), проверка 30-дневного возврата на плотном кластере из 3–5 пиццерий в UK и активация подготовленной немецкой локализации (de-DE) для тестов в ЕС.",
+        sec5_btn: "Открыть прототип приложения",
+        footer_title: "Pizza Lab • Стратегический кейс продуктового дизайна"
+      }
+    };
+
+    let currentLanguage = 'en';
+
+    function changeLanguage(lang) {
+      if (!I18N_DICTIONARY[lang]) return;
+      currentLanguage = lang;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N_DICTIONARY[lang][key]) {
+          el.innerText = I18N_DICTIONARY[lang][key];
+        }
+      });
+
+      const activeClass = 'px-2.5 sm:px-3 py-1 text-[10px] font-black rounded-full transition-all bg-white text-dark shadow-sm';
+      const inactiveClass = 'px-2.5 sm:px-3 py-1 text-[10px] font-black rounded-full transition-all text-gray-500 hover:text-gray-900';
+
+      document.querySelectorAll('.lang-btn-en').forEach(btn => {
+        btn.className = 'lang-btn-en ' + (lang === 'en' ? activeClass : inactiveClass);
+      });
+      document.querySelectorAll('.lang-btn-ru').forEach(btn => {
+        btn.className = 'lang-btn-ru ' + (lang === 'ru' ? activeClass : inactiveClass);
+      });
+
+      localStorage.setItem('pizzalab_pref_lang', lang);
+      const url = new URL(window.location);
+      url.searchParams.set('lang', lang);
+      window.history.replaceState({}, '', url);
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const hamburgerIcon = document.getElementById('hamburger-icon');
+      const closeIcon = document.getElementById('close-icon');
+
+      if (menu.classList.contains('hidden')) {
+        menu.classList.remove('hidden');
+        hamburgerIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+      } else {
+        menu.classList.add('hidden');
+        hamburgerIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      }
+    }
+
+    function scrollToTop() {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      const scrollBtn = document.getElementById('scrollToTopBtn');
+      if (window.scrollY > 300) {
+        scrollBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+        scrollBtn.classList.add('opacity-100', 'translate-y-0');
+      } else {
+        scrollBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+        scrollBtn.classList.remove('opacity-100', 'translate-y-0');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const langParam = urlParams.get('lang');
+      const savedLang = localStorage.getItem('pizzalab_pref_lang');
+
+      if (langParam === 'ru' || (!langParam && savedLang === 'ru')) {
+        changeLanguage('ru');
+      } else {
+        changeLanguage('en');
+      }
+    });
+  </script>
+</body>
+</html>
