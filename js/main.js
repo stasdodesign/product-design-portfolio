@@ -77,7 +77,7 @@ const fadeObserver = new IntersectionObserver((entries) => {
             fadeObserver.unobserve(entry.target);
         }
     });
-}, { threshold: 0.1 });
+}, { threshold: 0 });
 
 document.querySelectorAll('.fade-in').forEach(el => fadeObserver.observe(el));
 
