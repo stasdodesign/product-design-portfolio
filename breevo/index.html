@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6ef">
+  <title>Бреево — экономика хозяйства на двух сотках · Станислав Довиденко</title>
+  <meta name="description" content="AgriTech-кейс Станислава Довиденко. Как проверить спрос, посчитать расходы и увидеть порог окупаемости партии микрозелени в интерактивном калькуляторе.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Зелень не приносит зелень · Бреево">
+  <meta property="og:description" content="Экономика двух соток в Бреево. Калькулятор для фермеров и интерактивная модель продаж микрозелени.">
+  <meta property="og:image" content="https://stanislavdovidenko.com/breevo/images/cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/breevo.svg" type="image/svg+xml">
+  <style>
+    @font-face{font-family:Onest;src:url('fonts/onest-cyrillic.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+    @font-face{font-family:Onest;src:url('fonts/onest-latin.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    :root{--surface:#f5f6ef;--ink:#172e24;--mid:#53665c;--green:#1d694d;--deep:#123f32;--line:#dde5dc;--lime:#d8f592;--mist:#e8f1df;--rust:#9c4a34;--head:78px;--gutter:clamp(24px,6.6vw,112px);color-scheme:light}
+    *{box-sizing:border-box}
+    html{scroll-padding-top:var(--head);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{margin:0;color:var(--ink);background:white;font:16px/1.5 Onest,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.018em;overflow-wrap:break-word}
+    h1,h2,h3,p,dl,dd,figure{margin:0}
+    h1,h2,h3{font-weight:670;line-height:1.07;text-wrap:balance}
+    h2{font-size:clamp(38px,3.8vw,56px);letter-spacing:-.055em}
+    h3{font-size:22px;letter-spacing:-.035em;line-height:1.2}
+    img,svg{display:block;max-width:100%}
+    .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .icons{position:absolute;width:0;height:0;overflow:hidden}
+    .reverse{transform:rotate(180deg)}
+    a,button{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .18s,color .18s,box-shadow .18s,border-color .18s,transform .18s}
+    button{font:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer}
+    :focus-visible{outline:3px solid #318abe;outline-offset:4px}
+    ::selection{background:var(--lime);color:var(--deep)}
+    .wrap{width:min(1240px,100% - var(--gutter)*2);margin-inline:auto}
+    .skip{position:fixed;left:1em;top:-100px;background:white;padding:12px;z-index:20}
+    .skip:focus{top:8px}
+    .button,.round,.actions,.tools,.lang,.brand,.head-row,nav,.row,.eyebrow,.tag,.place,.kicker,footer,footer a,.step-copy a,.zoom-hint,.viewer-buttons{display:flex;align-items:center}
+    .round,.button{font-weight:600;line-height:1.2;justify-content:center;gap:10px;border-radius:50px;min-height:54px;padding:14px 24px;font-size:16px;border:1px solid transparent;letter-spacing:-.02em}
+    .round{border:1px solid #cdd9ce;background:white;width:44px;min-height:44px;padding:0;flex:none}
+    .primary{background:var(--deep);color:white}
+    .outline{border-color:#b6c8bc;color:var(--deep);background:transparent}
+    .button.small{font-size:14px;min-height:43px;padding:10px 19px;gap:11px}
+    .button.small .icon{width:16px;height:16px}
+    .actions{gap:16px;flex-wrap:wrap}
+    .read{padding-inline:10px;color:var(--deep)}
+    .read .icon{width:18px}
+    .site-head{position:sticky;z-index:10;top:0;background:#fffffff5;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .head-row{height:calc(var(--head) - 1px);justify-content:space-between;gap:24px}
+    .brand{gap:11px;letter-spacing:-.036em;font-weight:670;font-size:18px;white-space:nowrap;line-height:1.14}
+    nav{gap:clamp(20px,2.4vw,36px);color:#44574e;line-height:1.35;font-size:15px;font-weight:510}
+    nav a{padding:12px 0;position:relative}
+    nav a[aria-current]{color:var(--green)}
+    nav a[aria-current]::after{content:"";position:absolute;bottom:5px;height:2px;inset-inline:0;background:#559471}
+    .tools{gap:clamp(14px,2vw,30px)}
+    .lang{font-size:13px;font-weight:650;gap:3px;color:#a6b0a7}
+    .lang button{color:#66726a;line-height:42px;padding:0 4px}
+    .lang [aria-pressed=true]{color:var(--deep);font-weight:780}
+    .compact-only{display:none}
+    .intro{background:var(--surface);border-bottom:1px solid var(--line)}
+    .hero{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:clamp(40px,5vw,81px);padding:clamp(48px,4.8vw,74px) 0 clamp(56px,5vw,78px)}
+    .hero-copy{min-width:0}
+    .eyebrow,.kicker{color:var(--green);font-size:12px;line-height:1.25;font-weight:680;letter-spacing:.11em;text-transform:uppercase;gap:14px}
+    .eyebrow i{width:4px;height:4px;border-radius:50%;background:#7c9485}
+    .tag{background:#e2edda;gap:7px;letter-spacing:.085em;padding:8px 13px;border-radius:30px}
+    .tag .icon{width:16px;height:16px;stroke-width:2}
+    h1{font-size:clamp(54px,5.25vw,77px);line-height:1.035;letter-spacing:-.054em;margin:28px 0 30px;font-weight:710;text-wrap:initial}
+    h1 em{position:relative;color:var(--green);font-style:normal;display:inline-block}
+    h1 em svg{width:100%;height:.23em;position:absolute;left:1%;bottom:-.17em;overflow:visible;color:#b1d974}
+    .hero-copy p{font-size:clamp(18px,1.48vw,22px);line-height:1.5;color:var(--mid);max-width:26em;letter-spacing:-.023em;text-wrap:pretty}
+    .hero-copy .actions{margin-top:34px}
+    .visual{position:relative;isolation:isolate;aspect-ratio:1.18}
+    .hero-image{position:absolute;width:100%;height:100%;object-fit:cover;object-position:55% 9%;border-radius:30px}
+    .place{position:absolute;right:22px;bottom:22px;color:white;font-size:13px;font-weight:510;gap:6px;line-height:1.2;text-shadow:0 1px 5px #112410aa}
+    .place .icon{width:16px;height:16px}
+    .forecast{position:absolute;left:-8%;bottom:-4%;border:1px solid #dae3d8;background:#fff;border-radius:22px;width:clamp(242px,20.8vw,298px);padding:20px 23px 22px;box-shadow:0 14px 30px -9px #0e332023,0 3px 8px #0b34200a;font-variant-numeric:tabular-nums}
+    .forecast-label{display:block;color:var(--mid);font-size:13px;font-weight:510}
+    .forecast strong{display:block;font-size:clamp(30px,2.5vw,36px);letter-spacing:-.055em;line-height:1.2;font-weight:670;margin-top:3px}
+    .float-arrow{width:31px;height:31px;background:var(--mist);color:var(--green);position:absolute;right:19px;top:20px;border-radius:50%;display:grid;place-items:center}
+    .float-arrow .icon{width:16px;height:16px}
+    .spark{display:flex;position:relative;margin:15px 0 17px;height:66px;gap:3.1%}
+    .spark:before{content:"";position:absolute;width:100%;top:61.08%;height:1px;background:var(--line)}
+    .spark>span{display:block;flex:1;position:relative}
+    .spark i{background:var(--green);display:block;position:absolute;bottom:38.92%;border-radius:3px 3px 0 0;width:100%}
+    .spark i.negative{top:61.08%;bottom:auto;border-radius:0 0 3px 3px;background:#d18b70}
+    .spark small{position:absolute;text-align:center;width:100%;bottom:-19px;color:var(--mid);font-size:10px}
+
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);padding:30px 0 34px;border-top:1px solid #d5dfd3}
+    .stats>div{display:grid;align-content:center;position:relative;--inset:clamp(24px,3.8vw,60px);padding-left:calc(68px + var(--inset));min-height:62px}
+    .stats>div:first-child{--inset:0px}
+    .stats>div+div{border-left:1px solid #d4dfd5}
+    .stats dt{font-size:clamp(13px,1.08vw,16px);color:var(--mid);line-height:1.35}
+    .stats dd{order:-1;font-size:clamp(28px,2.25vw,35px);font-weight:670;letter-spacing:-.05em;line-height:1.22;margin-bottom:3px}
+    .stats svg{position:absolute;width:52px;height:52px;top:50%;transform:translateY(-50%);left:var(--inset);padding:12px;border-radius:16px;background:#e6eedf;color:var(--green);stroke-width:1.65}
+    .block{padding-block:clamp(74px,7vw,108px)}
+    .context,.chapter,.finding,.tour,.calculator,.method>div{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(48px,7vw,110px)}
+    .kicker{gap:13px;margin:0 0 25px;line-height:1.35}
+    .kicker b{font-weight:600;display:inline-flex;align-items:center;gap:13px}
+    .kicker b:after{content:"";width:31px;height:1px;background:currentColor;opacity:.5}
+    .byline{margin-top:42px;border-left:3px solid #bddc87;padding:0 0 0 18px;font-size:15px;max-width:360px;line-height:1.5;color:var(--mid)}
+    .byline strong{display:block;color:var(--ink);font-weight:620;font-size:17px;margin-bottom:5px}
+    .prose,.chapter>p,.finding p,.contact-panel>p:not(.kicker){font-size:clamp(18px,1.42vw,21px);line-height:1.58;color:var(--mid);text-wrap:pretty}
+    .prose p+p{margin-top:1.05em}
+    .pull{font-weight:570;color:var(--ink)}
+    .chapter{align-items:end;grid-template-columns:1.07fr 1fr;margin-bottom:44px}
+    .chapter>p{padding-bottom:2px}
+    .row{justify-content:space-between;gap:10px}
+    .demo-section{background:var(--surface);border-block:1px solid var(--line)}
+    .calculator{grid-template-columns:1.08fr 1fr;gap:20px;align-items:stretch;font-variant-numeric:tabular-nums}
+    .controls,.result,.balance,.threshold{background:white;border:1px solid var(--line);border-radius:24px;padding:clamp(24px,2.4vw,36px);min-width:0}
+    .controls,.results{display:flex;flex-direction:column;min-width:0}
+    .cap h3{font-size:clamp(21px,1.85vw,27px)}
+    .reset,.presets button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:40px;color:var(--green);border:1px solid #cedccf;padding:8px 14px;font-size:14px;font-weight:550;min-height:40px}
+    .reset .icon{width:17px;height:17px}
+    .sub{color:var(--mid);font-size:15px;margin-top:5px;margin-bottom:5px}
+    .control{flex:auto;display:flex;flex-direction:column;justify-content:center;padding-block:19px}
+    .control+.control{border-top:1px solid var(--line)}
+    .control:last-child{padding-bottom:0}
+    .control label{font-size:17px;line-height:1.3;font-weight:550}
+    output{font-size:21px;color:var(--green);font-weight:670;letter-spacing:-.032em;white-space:nowrap}
+    input[type=range]{width:100%;margin:1px 0 0;padding:0;height:40px;background:transparent;appearance:none;-webkit-appearance:none;accent-color:var(--green);cursor:pointer;touch-action:pan-y}
+    input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(to right,var(--green) var(--pct),#e2eae2 var(--pct));border-radius:9px}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-8px;height:22px;width:22px;border:5px solid var(--green);border-radius:50%;background:white;box-shadow:0 2px 6px #143f3326}
+    input[type=range]::-moz-range-track{height:6px;background:#e2eae2;border-radius:9px}
+    input[type=range]::-moz-range-progress{height:6px;background:var(--green);border-radius:9px}
+    input[type=range]::-moz-range-thumb{width:12px;height:12px;border:5px solid var(--green);background:white;border-radius:50%}
+    .range-bounds,.presets{display:flex;justify-content:space-between;color:var(--mid);font-size:13px}
+    .presets{gap:7px;justify-content:flex-start;padding-top:5px}
+    .presets button{font-size:13px;padding:7px 12px;min-height:36px;color:var(--mid)}
+    .presets [aria-pressed=true]{color:var(--deep);background:var(--mist);border-color:#b9d1ad}
+    .results{gap:14px}
+    .result{background:var(--deep);position:relative;color:white;overflow:hidden;border:0;isolation:isolate;transition:background .22s}
+    .watermark{position:absolute;color:var(--lime);right:0;top:-8px;width:34%;height:auto;aspect-ratio:120/135;opacity:.15;stroke-width:1.4;z-index:-1}
+    .result strong{display:block;font-size:clamp(43px,4vw,60px);letter-spacing:-.05em;line-height:1.25;margin:1px 0 25px;font-weight:620}
+    #profitLabel,.result .row{color:#d4e4da;line-height:1.4}
+    .result .row{font-size:15px}
+    #share{color:var(--lime)}
+    .track{border-radius:6px;height:8px;background:#ffffff30;margin-top:9px}
+    .track span{display:block;width:85%;height:100%;background:var(--lime);border-radius:inherit}
+    .balance{flex:1;display:grid;align-content:center;gap:14px}
+    .balance div,.season-numbers div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+    .balance div:last-child{border-top:1px solid var(--line);padding-top:16px;font-size:19px;font-weight:580}
+    .balance div:not(:last-child) dt{color:var(--mid)}
+    .balance dd,.threshold strong{font-weight:620;white-space:nowrap}
+    .threshold{background:var(--mist);padding-block:23px;border-color:#d6e5d1}
+    .threshold h3{font-size:17px;letter-spacing:-.02em;font-weight:560}
+    .threshold strong{font-size:22px;letter-spacing:-.04em}
+    .threshold p{font-size:15px;color:#425845;margin-top:5px;line-height:1.45}
+    .loss .result{background:#63372b}
+    .loss .threshold{background:#f8eae1;border-color:#eedacf;color:#643225}
+    .loss .threshold p{color:#744330}
+    .loss #profitLabel,.loss .result .row{color:#fbe2d9}
+    .loss .watermark,.loss #share{color:#ffc59f}
+    .loss #bar{background:#ffc59f}
+    .method{border-block:1px solid #d3ded2;margin-top:30px}
+    summary{display:flex;justify-content:space-between;align-items:center;padding:20px 2px;list-style:none;font-weight:590;font-size:17px;cursor:pointer}
+    summary::-webkit-details-marker{display:none}
+    .plus{width:18px;height:18px;position:relative}
+    .plus:before,.plus:after{content:"";background:var(--green);position:absolute;height:2px;top:8px;width:18px;left:0}
+    .plus:after{transform:rotate(90deg)}
+    details[open] .plus:after{display:none}
+    .method>div{grid-template-columns:1fr 1fr;padding:0 0 25px;color:var(--mid);font-size:16px;line-height:1.62}
+
+    .tour{grid-template-columns: minmax(0, .7fr) minmax(0,1.3fr);gap:clamp(35px,5.2vw,80px);align-items:start}
+    .step{border-top:1px solid var(--line)}
+    .step:last-child{border-bottom:1px solid var(--line)}
+    .step-button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;text-align:left;font-size:clamp(17px,1.5vw,22px);font-weight:600;letter-spacing:-.03em}
+    .step-button .icon{color:#869d8e}
+    .active .step-button{color:var(--green)}
+    .active .step-button .icon{color:inherit;transform:rotate(90deg)}
+    .step-copy{display:none;color:var(--mid);padding:0 12px 25px 0;font-size:16px;line-height:1.55}
+    .active .step-copy{display:block}
+    .step-copy a{gap:7px;margin-top:12px;color:var(--green);font-weight:580;font-size:14px;width:fit-content}
+    .step-copy .icon{width:17px}
+    .preview{min-width:0}
+    .capture{background:#e8eee1;padding:clamp(16px,2.1vw,36px);padding-bottom:0;border-radius:26px;display:flex;justify-content:center;align-items:flex-start;height:clamp(440px,40vw,590px);position:relative;overflow:hidden;border:1px solid #dfe6d9;isolation:isolate;cursor:zoom-in}
+    .capture img{width:100%;height:auto;max-width:100%;border-radius:16px;box-shadow:0 8px 30px #102f221c;border:1px solid #d5dfd4}
+    .capture[data-shot=mobile] img{height:94%;width:auto;box-shadow:0 6px 15px #1c493c1a;outline:6px solid #143a2f}
+    .capture:after{content:"";position:absolute;inset:auto 0 0;height:18%;background:linear-gradient(transparent,#e8eee1d9);pointer-events:none}
+    .zoom-hint{position:absolute;right:20px;bottom:20px;gap:8px;z-index:1;box-shadow:0 3px 20px #10362923;background:var(--deep);color:white;padding:13px 18px;font-size:14px;line-height:1.35;border-radius:32px;font-weight:550}
+    .zoom-hint .icon{width:17px;height:17px}
+    .preview-controls,.preview-controls>div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+    .preview-controls{margin-top:16px}
+    .counter{font-size:14px;color:var(--mid);font-weight:510;letter-spacing:.04em}
+    .counter b{color:var(--deep);font-weight:700}
+    .summary{border-top:1px solid var(--line)}
+    .finding{align-items:center;grid-template-columns:1.26fr 1fr;gap:clamp(36px,5vw,76px)}
+    .outcome-image{position:relative;display:block;padding:2%;background:var(--surface);border:1px solid var(--line);border-radius:24px;cursor:zoom-in}
+    .outcome-image img{width:100%;height:auto}
+    .outcome-image>span{display:grid;place-items:center;position:absolute;right:16px;bottom:16px;color:white;background:var(--deep);border-radius:50%;height:44px;width:44px}
+    .season-numbers{margin-bottom:20px}
+    .season-numbers div{padding:13px 0;border-bottom:1px solid var(--line);align-items:center}
+    .season-numbers div:first-child{padding-top:0}
+    .season-numbers dd{font-size:clamp(22px,1.93vw,29px);font-weight:650;color:var(--green);letter-spacing:-.045em;white-space:nowrap;line-height:1.35}
+    .season-numbers .red{color:var(--rust)}
+    .finding p{font-size:17px}
+    .finding small{display:block;font-size:14px;color:var(--mid);margin-top:12px}
+    .contact-panel{background:var(--deep);color:white;position:relative;isolation:isolate;overflow:hidden;padding:clamp(38px,5vw,80px);border-radius:32px}
+    .contact-panel h2{max-width:16em}
+    .contact-panel .kicker{color:var(--lime)}
+    .contact-panel>p:not(.kicker){color:#d1e4d9;margin-block:22px 32px;max-width:32em}
+    .contact-panel .watermark{width:39%;right:-2%;top:50%;transform:translateY(-50%);opacity:.2;stroke-width:.7}
+    .lime{background:var(--lime);color:var(--deep)}
+    .ghost{border-color:#ffffff60}
+    footer{justify-content:space-between;gap:20px;padding:36px 0 40px;color:var(--mid);font-size:15px}
+    footer a{gap:8px;font-weight:520}
+    footer a:first-child{color:var(--ink);font-weight:620;font-size:16px}
+    footer .icon{width:16px;height:16px}
+    html:has(dialog[open]){overflow:hidden}
+    dialog{border:0;width:min(1440px,96vw);height:94vh;height:94dvh;padding:0;border-radius:20px;background:var(--surface);color:var(--ink);overflow:hidden;max-height:none;max-width:none}
+    dialog[open]{display:flex;flex-direction:column}
+    dialog::backdrop{background:#0b241edb}
+    .viewer-toolbar{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:14px 20px;gap:15px;border-bottom:1px solid var(--line)}
+    .viewer-caption{display:flex;align-items:center;gap:12px;line-height:1.25}
+    .viewer-caption strong{font-size:18px;font-weight:630;letter-spacing:-.03em}
+    .viewer-caption small{color:var(--mid);white-space:nowrap}
+    .viewer-buttons{gap:10px}
+    .viewer-canvas{display:flex;flex:auto;overflow:auto;overscroll-behavior:contain;min-height:0;align-items:flex-start;padding:12px}
+    .viewer-canvas:focus-visible{outline-offset:-3px}
+    .viewer-canvas img{margin:auto;max-width:100%;max-height:100%;width:auto;height:auto;flex:none;cursor:zoom-in}
+    .viewer-canvas.zoomed img{max-width:none;max-height:none;cursor:zoom-out;width:var(--size);height:auto}
+    #toggle[aria-expanded=false] .icon:last-child,#toggle[aria-expanded=true] .icon:first-child,#magnify[aria-pressed=false] .icon:last-child,#magnify[aria-pressed=true] .icon:first-child{display:none}
+    @media(hover:hover){
+      .brand:hover,nav a:hover,footer a:hover,.read:hover,.step-button:hover,.lang button:hover{color:var(--green)}
+      .step-copy a:hover,.read:hover span{text-decoration:underline;text-underline-offset:4px}
+      .primary:hover,.outline:hover,.round:hover{color:white;background:var(--green);border-color:var(--green)}
+      .ghost:hover,.lime:hover{color:var(--deep);background:white}
+      .reset:hover,.presets button:hover{background:#e7f2db}
+      .button:hover,.forecast:hover{transform:translateY(-2px)}
+      .capture:hover .zoom-hint,.outcome-image:hover span{background:var(--green)}
+    }
+
+    @media(max-width:1190px){
+      :root{--gutter:4.6vw}
+      .hero{gap:4.5vw}
+      .forecast{padding:17px 19px;left:-5%;width:225px}
+      .forecast-label{font-size:12px}
+      .float-arrow{width:26px;height:26px;right:13px;top:15px}
+      .spark{height:56px}
+      .place{bottom:15px;right:15px;font-size:12px}
+      .stats>div{--inset:2.5vw;padding-left:calc(59px + var(--inset))}
+      .stats svg{width:46px;height:46px;padding:10px}
+      .step-button{padding:17px 0}
+      .head-row,nav{gap:18px}
+      .brand{font-size:16px;gap:8px}
+      .brand img{width:34px;height:34px}
+      .tools{gap:14px}
+      .hero-copy .actions{gap:9px}
+      .calculator .row{flex-wrap:wrap}
+      .control label{font-size:16px}
+      .presets button{padding-inline:10px}
+    }
+    @media(max-width:1040px){
+      :root{--head:70px}
+      #toggle{display:flex}
+      nav{display:none;position:absolute;inset:100% 0 auto;z-index:11;background:white;box-shadow:0 12px 20px #1d312011;border-top:1px solid var(--line);padding:10px var(--gutter) 18px;font-size:17px}
+      nav.open{display:grid;grid-template-columns:1fr;gap:0}
+      nav a[aria-current]::after{display:none}
+      .tools{gap:18px}
+      .hero-image{border-radius:24px}
+      h1{font-size:5.52vw}
+      .hero-copy p{font-size:17px}
+      .hero-copy .actions{margin-top:24px}
+      .hero-copy .button{font-size:15px;gap:7px;min-height:50px}
+      .hero-copy .primary{padding:12px 18px}
+      .visual{aspect-ratio:1.04}
+      .forecast{bottom:-5%}
+      .place{inset:17px auto auto 17px;padding:8px 11px;background:#102e21a6;border-radius:20px;backdrop-filter:blur(8px)}
+      .stats>div{padding-left:calc(49px + var(--inset));--inset:1.8vw}
+      .stats svg{width:40px;height:40px;padding:8px;border-radius:12px}
+      .stats dt{font-size:12px}
+      .controls,.result,.balance,.threshold{padding:21px}
+      .cap h3{font-size:19px}
+      .reset{padding:6px 9px;min-height:36px;font-size:13px}
+      .presets button{font-size:12px}
+      .calculator{gap:14px}
+      .balance{font-size:15px}
+      .finding{align-items:start;gap:32px;grid-template-columns:1fr 1fr}
+      .season-numbers dt{font-size:15px}
+      .tour{grid-template-columns:1fr 1.65fr;gap:26px}
+      .step-copy{font-size:15px}
+      .capture{height:430px}
+    }
+    @media(max-width:820px){
+      .hero{grid-template-columns:1fr;gap:32px;padding:40px 0 56px}
+      .hero-copy{max-width:640px}
+      h1{font-size:clamp(46px,8.5vw,68px);margin:22px 0 24px}
+      .hero-copy p{max-width:32em;font-size:18px}
+      .visual{aspect-ratio:1.76}
+      .forecast{left:20px;bottom:-24px}
+      .stats{grid-template-columns:repeat(2,1fr);gap:22px 0}
+      .stats>div{--inset:5vw;padding-left:calc(60px + var(--inset));min-height:48px}
+      .stats>div:nth-child(odd){--inset:0px;border:none}
+      .stats svg{width:46px;height:46px;padding:10px}
+      .stats dt{font-size:14px}
+      .stats dd{font-size:26px;margin-bottom:1px}
+      .context,.chapter,.calculator,.method>div,.finding,.tour{grid-template-columns:1fr;gap:24px}
+      .block{padding-block:64px}
+      .kicker{margin-bottom:20px}
+      .byline{margin:24px 0 0;max-width:none;padding-left:14px;font-size:14px}
+      .byline strong{font-size:16px;margin-bottom:3px}
+      .chapter{margin-bottom:26px;gap:16px}
+      .chapter h2,.context h2{max-width:15em}
+      .controls,.result,.balance,.threshold{padding:24px}
+      .cap h3{font-size:22px}
+      .control{padding-block:14px}
+      .presets button{padding-inline:12px;font-size:13px}
+      .calculator{gap:14px}
+      .balance{font-size:16px}
+      .results .row,.control .row{flex-wrap:nowrap}
+      .step{display:contents}
+      .steps{display:flex;flex-wrap:wrap;gap:8px}
+      .step-button{width:auto;border:1px solid #cdd9ce;background:white;border-radius:30px;font-size:14px;padding:11px 15px;line-height:1.25;font-weight:550}
+      .active .step-button{color:white;background:var(--deep);border-color:var(--deep)}
+      .step-button .icon{display:none}
+      .step-copy{order:1;padding:10px 0 0;font-size:16px;width:100%}
+      .step-copy a{margin-top:8px}
+      .capture{height:clamp(360px,75vw,540px)}
+      .finding{gap:26px}
+      .finding p{font-size:18px}
+      .contact-panel{border-radius:24px}
+      .contact-panel .watermark{right:-10%;opacity:.1;width:54%}
+      .contact-panel .actions{gap:10px}
+      .contact-panel .button{font-size:15px;padding-inline:20px;min-height:50px}
+      .viewer-caption{align-items:flex-start;flex-direction:column;gap:3px}
+    }
+
+    @media(max-width:600px){
+      :root{--head:66px;--gutter:5.2vw}
+      .head-row{gap:10px}
+      .brand{font-size:15px;letter-spacing:-.04em}
+      .brand img{width:32px;height:32px}
+      .tools .button{display:none}
+      .tools{gap:10px}
+      .lang{font-size:12px;gap:0}
+      #toggle{width:39px;min-height:39px}
+      nav .compact-only{display:block;color:var(--green)}
+      .hero{padding:33px 0 57px;gap:30px}
+      h1{font-size:10.4vw;letter-spacing:-.059em;line-height:1.04}
+      .eyebrow,.kicker{font-size:11px;gap:11px}
+      .tag{padding:7px 10px}
+      .hero-copy p{font-size:17px}
+      .hero-copy .actions{gap:20px}
+      .hero-copy .primary{padding:12px 19px}
+      .hero-copy .read{padding:0}
+      .visual{aspect-ratio:1.26}
+      .hero-image{border-radius:20px}
+      .place{inset:14px auto auto 14px;padding:7px 10px;font-size:11px}
+      .forecast{left:15px;width:202px;padding:14px 16px 16px;border-radius:17px}
+      .forecast strong{font-size:26px}
+      .forecast-label{font-size:11px}
+      .float-arrow{width:23px;height:23px;right:12px;top:13px}
+      .spark{height:45px;margin:9px 0 15px}
+      .spark small{font-size:9px;bottom:-16px}
+      .stats{padding:24px 0 28px;gap:20px 0;grid-template-columns:1fr 1.18fr}
+      .stats>div{--inset:4vw;padding-left:calc(44px + var(--inset));min-height:45px}
+      .stats dt{font-size:12px;letter-spacing:-.027em}
+      .stats dd{font-size:23px;line-height:1.12}
+      .stats svg{width:36px;height:36px;padding:7px}
+      .block{padding-block:52px}
+      h2{font-size:clamp(31px,8.3vw,40px);line-height:1.1;letter-spacing:-.052em}
+      .prose,.chapter>p,.finding p,.contact-panel>p:not(.kicker){font-size:16px;line-height:1.58}
+      .calculator,.results{gap:10px}
+      .controls,.result,.balance,.threshold{padding:19px;border-radius:19px}
+      .cap h3{font-size:18px}
+      .sub{font-size:13px}
+      .control label,.threshold h3{font-size:15px}
+      .control output,.threshold strong{font-size:18px}
+      .presets{gap:5px}
+      .presets button{font-size:12px;flex:auto;padding-inline:5px}
+      .range-bounds{font-size:12px}
+      .balance{font-size:15px;gap:11px}
+      .balance div:last-child{font-size:17px;padding-top:12px}
+      .threshold p{font-size:14px}
+      .result strong{margin-bottom:20px;font-size:40px}
+      .result .row{font-size:14px}
+      .method{margin-top:20px}
+      summary{font-size:16px}
+      .method>div{font-size:15px;gap:12px}
+      .steps{gap:6px}
+      .step-button{font-size:13px;padding:11px 12px}
+      .step-copy{font-size:15px}
+      .capture{height:clamp(280px,83vw,420px);border-radius:18px;padding:12px 12px 0}
+      .capture img{border-radius:10px}
+      .zoom-hint{padding:10px 13px;font-size:13px;right:12px;bottom:12px}
+      .preview-controls{margin-top:12px}
+      .outcome-image{border-radius:15px}
+      .outcome-image>span{width:36px;height:36px;bottom:8px;right:8px}
+      .outcome-image .icon{width:16px}
+      .season-numbers dt{font-size:14px;line-height:1.35}
+      .season-numbers dd{font-size:20px}
+      .contact-panel{padding:30px 22px}
+      .contact-panel h2{font-size:30px}
+      .contact-panel>p:not(.kicker){margin-block:18px 24px}
+      .contact-panel .actions{display:grid}
+      footer{flex-wrap:wrap;font-size:14px;padding-block:28px 34px}
+      footer a:first-child{width:100%}
+      dialog{width:100vw;height:100vh;height:100dvh;border-radius:0}
+      .viewer-toolbar{padding:12px;gap:8px}
+      .viewer-caption strong{font-size:14px}
+      .viewer-caption small{font-size:12px}
+      .viewer-buttons{gap:5px}
+      .viewer-buttons .round{width:38px;min-height:38px}
+      .viewer-canvas{padding:5px}
+    }
+    @media(max-width:390px){
+      .hero-copy .actions{gap:9px}
+      .hero-copy .button{font-size:14px;gap:6px}
+      .hero-copy .primary{padding-inline:10px}
+      .brand{white-space:normal;font-size:14px}
+      .stats>div{padding-left:calc(37px + var(--inset));--inset:2.9vw}
+      .stats dt{font-size:11px}
+      .stats svg{width:31px;height:31px;padding:6px;border-radius:10px}
+      .controls .cap{flex-wrap:nowrap}
+      .cap h3{font-size:17px;max-width:55%}
+      .reset{flex:none}
+      .control label{font-size:14px}
+      .controls,.result,.threshold,.balance{padding:16px}
+      .control output,.threshold strong{font-size:16px}
+      .presets button{font-size:11px}
+      .viewer-buttons .round{width:35px;min-height:35px}
+    }
+    @media(max-width:820px) and (min-height:480px){
+      .calculator .results{display:contents}
+      .calculator .result{grid-row:1;align-self:start;display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:8px;position:sticky;top:calc(var(--head) + 6px);z-index:2;box-shadow:0 6px 16px #17382c16;padding:15px 19px}
+      .calculator .result .row{flex-direction:column;align-items:flex-end;gap:0}
+      .calculator #profitLabel,.calculator #shareLabel{font-size:clamp(12px,3.55vw,15px);display:block;line-height:1.5}
+      .calculator .result strong,.calculator #share{font-size:clamp(25px,7.4vw,36px);line-height:1.2;letter-spacing:-.045em;margin:2px 0 0;font-weight:620}
+      .calculator .track{grid-column:1/-1;height:5px;margin-top:10px}
+      .calculator .watermark{right:12%}
+      .controls :is(button,input){scroll-margin-top:135px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+  </style>
+</head>
+<body id="top">
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-6 10-8 12-2-2-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+  <symbol id="calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6.7h8m-8 4h.1m3.9 0h.1m3.9 0h.1m-8.1 3.7h.1m3.9 0h.1m3.9 0v3.7m-8 0h.1m3.9 0h.1" stroke-width="2.1"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20v-6m5 6V9m5 11v-7m5 7V4"/></symbol>
+  <symbol id="area" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="sprout" viewBox="0 0 24 24"><path d="M3 21h18m-9 0v-3c0-5.3-3.5-9-10-9 0 5.7 3.6 8.6 10 8.6Zm0-3.5V12C12 5.7 16 3 22 3c0 6-3.5 9.5-10 9.5Z"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-9 7h.3m4.5 0h.3m4.5 0h.3M7 17.5h.3m4.5 0h.3"/></symbol>
+  <symbol id="export" viewBox="0 0 24 24"><path d="M20 10v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l7 7v1ZM13 2v7h7M12 12v6m-2.8-2.7L12 18l2.8-2.7"/></symbol>
+  <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3.3 11a8.6 8.6 0 1 1 1.8 6M3 5.5V11h5.5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5m-14-10.5h7m-3.5-3.5v7"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5m-14-10.5h7"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+  <symbol id="branch" viewBox="0 0 120 135"><path d="M100 0Q41 52 38 139M69 36Q66 9 34 3Q36 28 69 36ZM68 36Q94 11 124 23Q105 52 68 36ZM52 71Q18 59 13 23Q48 32 52 71ZM51 74Q83 45 119 61Q91 95 51 74ZM41 105Q9 95 5 61Q39 73 41 105ZM40 108Q66 86 103 99Q78 128 40 108Z"/></symbol>
+</svg>
+<a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand portfolio" href="https://stanislavdovidenko.com/">
+      <img src="images/breevo.svg" width="38" height="38" alt="">
+      <span data-en="Stanislav Dovidenko">Станислав Довиденко</span>
+    </a>
+    <nav id="nav" data-label="Case sections" aria-label="Разделы кейса">
+      <a href="#context" data-en="Context">Контекст</a>
+      <a href="#demo" data-en="Calculator">Калькулятор</a>
+      <a href="#product" data-en="Interface">Интерфейс</a>
+      <a href="#outcome" data-en="Outcome">Результат</a>
+      <a href="#contact" class="compact-only" data-en="Get in touch">Обсудить проект</a>
+    </nav>
+    <div class="tools">
+      <div class="lang" role="group" data-label="Language" aria-label="Язык">
+        <button type="button" lang="ru" data-lang="ru" aria-label="Русский" aria-pressed="true">RU</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" lang="en" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <a class="button small outline" href="#contact"><span data-en="Discuss a project">Обсудить проект</span><svg class="icon" aria-hidden="true"><use href="#ne"></use></svg></a>
+      <button class="round compact-only" type="button" id="toggle" aria-controls="nav" aria-expanded="false" aria-label="Меню" data-label="Menu"><svg class="icon" aria-hidden="true"><use href="#menu"></use></svg><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="tag"><svg class="icon" aria-hidden="true"><use href="#sprout"></use></svg>AgriTech</span><span>AI R&amp;D</span><i></i><span>2026</span></div>
+          <h1 id="headline"><span data-en="Can greens">Зелень не</span><br><span data-en="turn a ">приносит </span><em><span data-en="profit?">зелень</span><svg viewBox="0 0 230 20" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15Q91 -1 226 8" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></em></h1>
+          <p data-en="How I explored the earning potential of a 200 m² plot in Breevo and built a financial calculator for small farms.">Как я проверил, сколько можно заработать на двух сотках в Бреево, и создал финансовый калькулятор для фермеров.</p>
+          <div class="actions">
+            <a class="button primary" href="#demo"><svg class="icon" aria-hidden="true"><use href="#calc"></use></svg><span data-en="Try the demo">Попробовать демо</span></a>
+            <a class="button read" href="#context"><span data-en="Read the case">Читать кейс</span><svg class="icon" aria-hidden="true"><use href="#down"></use></svg></a>
+          </div>
+        </div>
+        <div class="visual">
+          <img class="hero-image" src="images/pea-shoots.jpg" alt="Молодые побеги гороха с каплями росы" data-alt="Young pea shoots in the morning light" width="1254" height="1254" fetchpriority="high">
+          <div class="place"><svg class="icon" aria-hidden="true"><use href="#pin"></use></svg><span data-en="Breevo, Ryazan region">Бреево, Рязанская область</span></div>
+          <a class="forecast" href="images/season.png" data-shot="season" aria-label="Открыть прогноз прибыли для пяти культур" data-label="View profit forecast for five crops">
+            <span class="forecast-label" data-en="Projected annual profit">Прогноз прибыли за год</span>
+            <strong>910 126 ₽</strong>
+            <span class="float-arrow"><svg class="icon" aria-hidden="true"><use href="#ne"></use></svg></span>
+            <span class="spark" aria-hidden="true">
+              <span><i style="height:9.23%"></i><small data-en="J">Я</small></span>
+              <span><i style="height:24.76%" class="negative"></i><small data-en="F">Ф</small></span>
+              <span><i style="height:38.92%" class="negative"></i><small data-en="M">М</small></span>
+              <span><i style="height:16.59%"></i><small data-en="A">А</small></span>
+              <span><i style="height:60.24%"></i><small data-en="M">М</small></span>
+              <span><i style="height:61.08%"></i><small data-en="J">И</small></span>
+              <span><i style="height:48.80%"></i><small data-en="J">И</small></span>
+              <span><i style="height:21.83%"></i><small data-en="A">А</small></span>
+              <span><i style="height:9.23%"></i><small data-en="S">С</small></span>
+              <span><i style="height:9.23%"></i><small data-en="O">О</small></span>
+              <span><i style="height:9.23%"></i><small data-en="N">Н</small></span>
+              <span><i style="height:9.23%"></i><small data-en="D">Д</small></span>
+            </span>
+          </a>
+        </div>
+      </div>
+      <dl class="stats">
+        <div><dt><svg class="icon" aria-hidden="true"><use href="#area"></use></svg><span data-en="Plot area">Площадь участка</span></dt><dd data-en="200 m²">200 м²</dd></div>
+        <div><dt><svg class="icon" aria-hidden="true"><use href="#sprout"></use></svg><span data-en="Crops to compare">Культур для сравнения</span></dt><dd data-en="16">16</dd></div>
+        <div><dt><svg class="icon" aria-hidden="true"><use href="#calendar"></use></svg><span data-en="Months in the forecast">Месяцев прогноза</span></dt><dd data-en="12">12</dd></div>
+        <div><dt><svg class="icon" aria-hidden="true"><use href="#export"></use></svg><span data-en="Data export">Экспорт расчётов</span></dt><dd data-en="CSV">CSV</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="wrap block context" id="context" aria-labelledby="context-heading">
+    <div>
+      <p class="kicker"><b>01</b><span data-en="Project context">Контекст проекта</span></p>
+      <h2 id="context-heading" data-en="How many trays can I sell?">Сколько лотков я смогу продать?</h2>
+      <div class="byline">
+        <strong data-en="Breevo · Personal project">Бреево · Личный проект</strong>
+        <span data-en="Research, financial modelling, product design and development">Исследование, финансовая модель, дизайн и разработка</span>
+      </div>
+    </div>
+    <div class="prose">
+      <p data-en="I had two hundred square metres in Breevo and a question. Could a plot this small generate $2,000 a month in profit? I started with pea shoots because I could model a full growing cycle on a single rack.">Я хотел понять, можно ли получать 2 000 $ прибыли в месяц с двух соток земли в деревне Бреево Рязанской области. Начал с микрозелени гороха. На её примере удобно проследить весь путь от посева до продажи.</p>
+      <p data-en="With three tiers on a 4 m² footprint, the model yields 1,200 trays a month on average. At ₽150 per tray, selling 85% of the crop leaves ₽44,000 after the costs I included. Selling 60% turns the same crop into a ₽1,000 loss.">По моим расчётам, три яруса стеллажей на 4 м² дают в среднем 1 200 лотков в месяц. Если продавать 85% урожая по 150 ₽ за лоток, после расходов останется 44 000 ₽. Если покупатели заберут только 60%, убыток составит 1 000 ₽.</p>
+      <p class="pull" data-en="So before buying racks, I need to know who will take at least 727 trays each month. That’s the break-even point at this price.">При такой цене нужно продавать хотя бы 727 лотков в месяц. Кто готов покупать их регулярно?</p>
+    </div>
+  </section>
+  <section class="demo-section" id="demo" aria-labelledby="demo-heading">
+    <div class="wrap block">
+      <div class="chapter">
+        <div>
+          <p class="kicker"><b>02</b><span data-en="Interactive demo">Интерактивное демо</span></p>
+          <h2 id="demo-heading" data-en="When does a crop pay for itself?">Когда окупится партия?</h2>
+        </div>
+        <p data-en="Try selling 720 trays. Then change the price until the crop covers its costs. The model charges for every tray you grow.">Уменьшите продажи до 720 лотков и попробуйте вернуть прибыль, меняя цену. Расходы на выращивание всей партии сохранятся.</p>
+      </div>
+      <noscript><p>Для интерактивного расчёта нужен JavaScript. Ниже показан исходный пример.</p></noscript>
+      <div class="calculator">
+        <div class="controls">
+          <div class="row cap">
+            <h3 data-en="Pea shoots">Микрозелень гороха</h3>
+            <button type="button" class="reset" id="reset"><svg class="icon" aria-hidden="true"><use href="#reset-icon"></use></svg><span data-en="Reset">Сбросить</span></button>
+          </div>
+          <p class="sub" data-en="1,200 trays per month · 4 m² · 3 tiers">1 200 лотков в месяц · 4 м² · 3 яруса</p>
+          <div class="control">
+            <div class="row"><label for="sold" data-en="Trays sold per month">Продано за месяц</label><output id="soldOut" for="sold" aria-live="off">1 020 шт.</output></div>
+            <input id="sold" type="range" min="0" max="1200" step="1" value="1020" data-unit="шт." data-unit-en="trays" autocomplete="off" style="--pct:85.00%">
+            <div class="presets" role="group" aria-label="Примеры объёма продаж" data-label="Sales examples">
+              <button type="button" data-sales="720" aria-pressed="false">720 · 60%</button>
+              <button type="button" data-sales="1020" aria-pressed="true">1 020 · 85%</button>
+              <button type="button" data-sales="1200" aria-pressed="false">1 200 · 100%</button>
+            </div>
+          </div>
+          <div class="control">
+            <div class="row"><label for="price" data-en="Selling price per tray">Цена продажи за лоток</label><output id="priceOut" for="price" aria-live="off">150 ₽</output></div>
+            <input id="price" type="range" min="0" max="350" step="1" value="150" data-unit="₽" data-unit-en="₽" autocomplete="off" style="--pct:42.86%">
+            <div class="range-bounds" aria-hidden="true"><span>0</span><span>350 ₽</span></div>
+          </div>
+          <div class="control">
+            <div class="row"><label for="cost" data-en="Growing cost per tray">Выращивание одного лотка</label><output id="costOut" for="cost" aria-live="off">45 ₽</output></div>
+            <input id="cost" type="range" min="0" max="150" step="1" value="45" data-unit="₽" data-unit-en="₽" autocomplete="off" style="--pct:30.00%">
+            <div class="range-bounds" aria-hidden="true"><span>0</span><span>150 ₽</span></div>
+          </div>
+          <div class="control">
+            <div class="row"><label for="fixed" data-en="Other monthly expenses">Прочие расходы в месяц</label><output id="fixedOut" for="fixed" aria-live="off">55 000 ₽</output></div>
+            <input id="fixed" type="range" min="0" max="120000" step="500" value="55000" data-unit="₽" data-unit-en="₽" autocomplete="off" style="--pct:45.83%">
+            <div class="range-bounds" aria-hidden="true"><span>0</span><span>120 000 ₽</span></div>
+          </div>
+        </div>
+        <div class="results">
+          <div class="result" id="result">
+            <svg class="icon watermark" aria-hidden="true"><use href="#branch"></use></svg>
+            <div aria-live="polite" aria-atomic="true">
+              <span id="profitLabel">Прибыль за месяц</span>
+              <strong id="profit">44 000 ₽</strong>
+            </div>
+            <div class="row"><span id="shareLabel" data-en="Share sold">Доля продаж</span><b id="share">85%</b></div>
+            <div class="track"><span id="bar"></span></div>
+          </div>
+          <dl class="balance">
+            <div><dt data-en="Revenue">Выручка</dt><dd id="revenue">153 000 ₽</dd></div>
+            <div><dt data-en="All 1,200 trays">Выращивание 1 200 лотков</dt><dd id="growing">54 000 ₽</dd></div>
+            <div><dt data-en="Other expenses">Прочие расходы</dt><dd id="other">55 000 ₽</dd></div>
+            <div><dt data-en="Total costs">Все расходы</dt><dd id="total">109 000 ₽</dd></div>
+          </dl>
+          <div class="threshold">
+            <div class="row"><h3 data-en="Break-even volume">Без убытка</h3><strong id="threshold">727 лотков</strong></div>
+            <p id="verdict">Вы продаёте на 293 лотка больше минимума.</p>
+          </div>
+        </div>
+      </div>
+      <details class="method">
+        <summary><span data-en="Calculation and assumptions">Как устроен расчёт</span><span class="plus" aria-hidden="true"></span></summary>
+        <div>
+          <p data-en="The racks have 4 m² of floor space, three tiers and 40 trays per square metre of shelf space. That gives 480 trays per batch. With 10 growing days and a two-day break, a 360-day model year fits 30 batches, or 14,400 trays. The monthly average is 1,200.">Стеллажи занимают 4 м². На трёх ярусах по 40 лотков на квадратный метр помещается 480 лотков. В модели я отвёл 10 дней на выращивание и 2 дня на перерыв между посевами. За расчётный год из 360 дней получается 30 партий, или 14 400 лотков. В среднем это 1 200 лотков в месяц.</p>
+          <p data-en="Profit is sales revenue minus the cost of growing every tray and other monthly expenses. Break-even volume is total costs divided by the price, rounded up to a whole tray. Prices and demand are examples. Include labour, tax and equipment depreciation in other expenses if they apply.">Из выручки вычитаю затраты на выращивание всех лотков и прочие расходы за месяц. Для расчёта порога безубыточности делю все расходы на цену и округляю вверх до целого лотка. Цены и спрос взяты для примера. Оплату труда, налоги и амортизацию можно включить в прочие расходы.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section class="wrap block" id="product" aria-labelledby="product-heading">
+    <div class="chapter">
+      <div>
+        <p class="kicker"><b>03</b><span data-en="Product design">Интерфейс</span></p>
+        <h2 id="product-heading" data-en="From one crop to a whole farm">От одной культуры до всего хозяйства</h2>
+      </div>
+      <p data-en="I built the full calculator around decisions growers make at different times of year. Explore the original Russian screens below.">В полной версии «Бреево» можно сравнить 16 культур и собрать из них план на год. Ниже — скриншоты работающего калькулятора.</p>
+    </div>
+    <div class="tour">
+      <div class="steps" role="group" aria-label="Экраны полной версии" data-label="Full product screens">
+        <div class="step active">
+          <button type="button" class="step-button" data-select="farm" aria-pressed="true" aria-controls="screen"><span data-en="Farm overview">Всё хозяйство</span><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+          <div class="step-copy">
+            <p data-en="I put the chart next to the monthly breakdown so a grower can select a loss and see which costs caused it.">Я поставил график рядом с разбором месяца. Достаточно выбрать убыточный месяц, чтобы понять, на что ушли деньги.</p>
+            <a href="images/season.png" data-shot="season"><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg><span data-en="Monthly chart">График по месяцам</span></a>
+          </div>
+        </div>
+        <div class="step">
+          <button type="button" class="step-button" data-select="pea" aria-pressed="false" aria-controls="screen"><span data-en="Crop details">Карточка культуры</span><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+          <div class="step-copy">
+            <p data-en="I show only the inputs that matter for each crop. For peas, those include shelf tiers and days to harvest. For seedlings, spacing matters.">Я оставил для каждой культуры только нужные поля. Для гороха важны число ярусов и срок до срезки, для саженцев — расстояние между растениями.</p>
+            <a href="images/costs.png" data-shot="costs"><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg><span data-en="Costs and equipment">Расходы и оборудование</span></a>
+          </div>
+        </div>
+        <div class="step">
+          <button type="button" class="step-button" data-select="compare" aria-pressed="false" aria-controls="screen"><span data-en="Crop comparison">Сравнение культур</span><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+          <div class="step-copy">
+            <p data-en="Sorting by annual profit or by profit per square metre gives two different views of the same crops. The latter helps when space is scarce.">Варианты можно отсортировать по годовой прибыли или по прибыли с квадратного метра. Второй способ помогает распределить ограниченную площадь.</p>
+          </div>
+        </div>
+        <div class="step">
+          <button type="button" class="step-button" data-select="plan" aria-pressed="false" aria-controls="screen"><span data-en="Plot planner">План участка</span><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+          <div class="step-copy">
+            <p data-en="Each crop gets an area, a preparation period and a sales window. A running total shows how much room is left for paths and tools.">Для каждой культуры я задаю площадь, срок подготовки и начало продаж. Счётчик показывает, сколько земли осталось под проходы и инвентарь.</p>
+          </div>
+        </div>
+        <div class="step">
+          <button type="button" class="step-button" data-select="calendar" aria-pressed="false" aria-controls="screen"><span data-en="Financial calendar">Финансовый календарь</span><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+          <div class="step-copy">
+            <p data-en="Planting bills arrive before sales. The running total shows when the farm breaks even. The full forecast exports to CSV.">Затраты на посадку появляются раньше выручки. Накопленный итог показывает, когда хозяйство выходит в плюс. Сводку можно выгрузить в CSV.</p>
+            <a href="images/crops.png" data-shot="crops"><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg><span data-en="June by crop">Вклад культур в июне</span></a>
+          </div>
+        </div>
+        <div class="step">
+          <button type="button" class="step-button" data-select="mobile" aria-pressed="false" aria-controls="screen"><span data-en="Mobile layout">На телефоне</span><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+          <div class="step-copy">
+            <p data-en="On a narrow screen, the result comes first. The card keeps profit, progress and the gap to the target together.">На узком экране результат идёт первым. Доля от цели, сумма в рублях и разница до цели остаются в одном блоке.</p>
+            <a href="images/profit.png" data-shot="profit"><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg><span data-en="Profit card">Карточка прибыли</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="preview">
+        <a id="screen" href="images/farm.png" data-shot="farm" class="capture">
+          <img id="shot" src="images/farm.png" width="2128" height="2074" loading="lazy" decoding="async" alt="Всё хозяйство">
+          <span class="zoom-hint"><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg><span data-en="Enlarge">Увеличить</span></span>
+        </a>
+        <div class="preview-controls">
+          <span class="counter" aria-live="polite"><b id="stepIndex">01</b> / 06</span>
+          <div>
+            <button type="button" id="prevStep" aria-label="Предыдущий экран" data-label="Previous screen" class="round"><svg class="icon reverse" aria-hidden="true"><use href="#right"></use></svg></button>
+            <button type="button" id="nextStep" aria-label="Следующий экран" data-label="Next screen" class="round"><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="summary" id="outcome" aria-labelledby="outcome-heading">
+    <div class="wrap block">
+      <div class="chapter">
+        <div>
+          <p class="kicker"><b>04</b><span data-en="Outcome">Результат</span></p>
+          <h2 id="outcome-heading" data-en="Profit beats the target only from May to July">Прибыль выше цели только с мая по июль</h2>
+        </div>
+        <p data-en="I allocated 140 m² to pea shoots, strawberries, petunias, hydrangeas and phlox. The forecast averages ₽75,844 in monthly profit, but February and March show losses.">В плане участка я отвёл 140 м² под горох, клубнику, петунии, гортензии и флоксы. Средняя прибыль по модели составила 75 844 ₽ в месяц. За этой цифрой скрылись два убыточных месяца — февраль и март.</p>
+      </div>
+      <div class="finding">
+        <a href="images/season.png" class="outcome-image" data-shot="season">
+          <img alt="График прибыли за 12 месяцев и расчёт за июнь" data-alt="Twelve-month profit chart and June breakdown" width="2068" height="1382" src="images/season.png" loading="lazy" decoding="async">
+          <span><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg></span>
+        </a>
+        <div>
+          <dl class="season-numbers">
+            <div><dt data-en="March · Preparation">Март · Подготовка</dt><dd class="red">−185 460 ₽</dd></div>
+            <div><dt data-en="June · Peak sales">Июнь · Пик продаж</dt><dd>291 003 ₽</dd></div>
+            <div><dt data-en="Projected annual profit">Прогноз прибыли за год</dt><dd>910 126 ₽</dd></div>
+          </dl>
+          <p data-en="By the end of March the cumulative loss reaches ₽259,420. Sales cover the shortfall in May. Before planting, I’d need to secure orders and budget for those spring costs.">К концу марта накопленный убыток достигает 259 420 ₽. Только в мае выручка покрывает расходы с начала года. До посадки мне нужно найти покупателей и предусмотреть запас денег на весну.</p>
+          <small data-en="This is a scenario based on example prices and demand. The target of $2,000 a month is about ₽166,892 at the model’s exchange rate.">Расчёт сделан на примере условных цен и спроса. Цель в 2 000 $ в месяц — примерно 166 892 ₽ по курсу из калькулятора.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap" id="contact" aria-labelledby="contact-heading">
+    <div class="contact-panel">
+      <svg class="icon watermark" aria-hidden="true"><use href="#branch"></use></svg>
+      <p class="kicker" data-en="Breevo · AgriTech">Бреево · AgriTech</p>
+      <h2 id="contact-heading" data-en="Want to model your farm?">Рассчитаем экономику вашего хозяйства?</h2>
+      <p data-en="I can show you the full calculator and adapt it to your crops, seasonal costs and distribution channels.">Покажу полную версию калькулятора и адаптирую модель под ваши культуры, сезонные расходы и каналы сбыта.</p>
+      <div class="actions">
+        <a class="button lime" href="https://t.me/StasDoDesign" target="_blank" rel="noopener noreferrer"><span data-en="Message on Telegram">Написать в Telegram</span><svg class="icon" aria-hidden="true"><use href="#ne"></use></svg></a>
+        <a class="button ghost" id="email" href="mailto:stasdodesign@gmail.com?subject=Бреево%20%E2%80%94%20демонстрация%20калькулятора"><svg class="icon" aria-hidden="true"><use href="#mail"></use></svg><span data-en="Request a demo">Запросить демо</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="portfolio" href="https://stanislavdovidenko.com/"><img src="images/breevo.svg" width="30" height="30" alt=""><span data-en="Stanislav Dovidenko">Станислав Довиденко</span></a>
+  <a id="lab" href="https://stanislavdovidenko.com/#laboratory"><span data-en="All AI R&amp;D projects">Все проекты AI R&amp;D</span><svg class="icon" aria-hidden="true"><use href="#ne"></use></svg></a>
+  <a class="up" href="#top"><span data-en="Back to top">Наверх</span><svg class="icon reverse" aria-hidden="true"><use href="#down"></use></svg></a>
+</footer>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-toolbar">
+    <div class="viewer-caption">
+      <strong id="viewer-title"></strong>
+      <small id="viewer-page"></small>
+    </div>
+    <div class="viewer-buttons">
+      <button type="button" class="round" id="prev" aria-label="Предыдущий скриншот" data-label="Previous screenshot"><svg class="icon reverse" aria-hidden="true"><use href="#right"></use></svg></button>
+      <button type="button" class="round" id="next" aria-label="Следующий скриншот" data-label="Next screenshot"><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+      <button type="button" class="round" id="magnify" aria-label="Масштаб" data-label="Zoom" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#zoom"></use></svg><svg class="icon" aria-hidden="true"><use href="#shrink"></use></svg></button>
+      <button type="button" class="round" id="exit" aria-label="Закрыть" data-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button>
+    </div>
+  </div>
+  <div class="viewer-canvas" tabindex="0"><img id="detail" alt=""></div>
+</dialog>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const all = selector => Array.from(document.querySelectorAll(selector));
+  const set = (id,text) => { $(id).textContent = text; };
+  const nav = $('nav');
+  const menu = $('toggle');
+  let en = false;
+
+  function showMenu(open) {
+    menu.setAttribute('aria-expanded',String(open));
+    nav.classList.toggle('open',open);
+  }
+  menu.addEventListener('click',() => showMenu(!nav.classList.contains('open')));
+  document.addEventListener('click',event => {
+    if (!menu.contains(event.target)) showMenu(false);
+  });
+  document.addEventListener('focusin',event => {
+    if (!event.target.closest('.site-head')) showMenu(false);
+  });
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      showMenu(false);
+      menu.focus();
+    }
+  });
+  const links = all('#nav a');
+  function activeSection() {
+    const activeLine = nav.parentElement.offsetHeight + 60;
+    const current = links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= activeLine).pop();
+    for (const link of links) {
+      if (current === link) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('scroll',activeSection,{passive:true});
+  window.addEventListener('resize',() => {
+    if (innerWidth > 1040) showMenu(false);
+    activeSection();
+  });
+
+  // One crop, year-round production. 480 trays per batch, 30 batches a year.
+  const produced = 4 * 3 * 40 * Math.floor((360 + 2) / (10 + 2)) / 12;
+  const inputs = all('.control input');
+  const presets = all('[data-sales]');
+  const numeric = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+  function fmt(n) {
+    return numeric.format(n).replaceAll(',',en ? ',' : '\u00a0').replace('.',en ? '.' : ',').replace('-','−');
+  }
+  const rub = value => fmt(value)+'\u00a0₽';
+  function trays(n) {
+    if (en) return fmt(n)+(n === 1 ? ' tray' : ' trays');
+    const one = n%10, last = n%100;
+    return fmt(n)+'\u00a0'+(last>=11 && last<=14 ? 'лотков' : one===1 ? 'лоток' : one>=2 && one<=4 ? 'лотка' : 'лотков');
+  }
+  function calculate() {
+    for (const el of inputs) {
+      const v = el.valueAsNumber;
+      const text = fmt(v)+'\u00a0'+(en ? el.dataset.unitEn : el.dataset.unit);
+      set(el.id+'Out',text);
+      el.setAttribute('aria-valuetext',text);
+      el.style.setProperty('--pct',(v/el.max*100)+'%');
+    }
+    const sold = $('sold').valueAsNumber, price = $('price').valueAsNumber;
+    const growing = produced * $('cost').valueAsNumber, fixed = $('fixed').valueAsNumber;
+    const total = growing + fixed, revenue = sold * price, net = revenue - total;
+    const share = sold / produced * 100;
+    for (const btn of presets) btn.setAttribute('aria-pressed',String(Number(btn.dataset.sales) === sold));
+    document.querySelector('.calculator').classList.toggle('loss',net<0);
+    set('profitLabel',net<0 ? (en?'Monthly loss':'Убыток за месяц') : (en?'Monthly profit':'Прибыль за месяц'));
+    set('profit',rub(net));
+    set('share',fmt(share)+'%');
+    $('bar').style.width=share+'%';
+    set('revenue',rub(revenue));
+    set('growing',rub(growing));
+    set('other',rub(fixed));
+    set('total',rub(total));
+
+    const minimum = total === 0 ? 0 : price > 0 ? Math.ceil(total/price) : null;
+    set('threshold',minimum === null ? '—' : trays(minimum));
+    let message;
+    if (minimum === null) {
+      message = en ? 'At a zero price, no sales volume can cover your expenses.' : 'При нулевой цене продажи не покроют расходы.';
+    } else if (minimum > produced) {
+      const floor = rub(Math.ceil(total/produced));
+      message = en ? 'Even selling all 1,200 trays requires a price of at least '+floor+' per tray.' : 'Даже если продать все 1 200 лотков, цена должна быть не ниже '+floor+' за лоток.';
+    } else if (net === 0) {
+      message = en ? 'Revenue exactly covers your costs.' : 'Выручка в точности покрывает расходы.';
+    } else if (minimum > sold) {
+      message = en ? 'Sell another '+trays(minimum-sold)+' to cover all costs.' : 'Чтобы покрыть расходы, нужно продать ещё '+trays(minimum-sold)+'.';
+    } else if (minimum === sold) {
+      message = en ? 'This is the minimum number of whole trays that covers your costs.' : 'Вы продали минимум целых лотков, необходимый для покрытия расходов.';
+    } else {
+      message = en ? 'You are selling '+trays(sold-minimum)+' above break-even volume.' : 'Сверх порога безубыточности продано '+trays(sold-minimum)+'.';
+    }
+    set('verdict',message);
+  }
+  inputs.forEach(el => el.addEventListener('input',calculate));
+  presets.forEach(button => button.addEventListener('click',() => {
+    $('sold').value = button.dataset.sales;
+    calculate();
+  }));
+  $('reset').addEventListener('click',() => {
+    inputs.forEach(el => {el.value=el.defaultValue;});
+    calculate();
+  });
+
+
+  // The full product is presented through local screenshots only.
+  const steps = all('.step-button');
+  const screen = $('screen'), preview = $('shot');
+  const viewer = $('viewer'), canvas = viewer.querySelector('.viewer-canvas');
+  const picture = $('detail'), zoom = $('magnify');
+  let selected = 0, page = 0;
+  const gallery = steps.flatMap(button => {
+    const list = [{id:button.dataset.select, label:button.querySelector('span')}];
+    const detail = button.parentElement.querySelector('a');
+    if (detail) list.push({id:detail.dataset.shot,label:detail.querySelector('span')});
+    return list;
+  });
+  const imageURL = id => 'images/'+id+'.png';
+  const pad = number => String(number).padStart(2,'0');
+  function select(index) {
+    selected = (index+steps.length)%steps.length;
+    steps.forEach((button,j) => {
+      button.setAttribute('aria-pressed',String(selected===j));
+      button.parentElement.classList.toggle('active',selected===j);
+    });
+    const button = steps[selected];
+    const name=button.dataset.select;
+    screen.dataset.shot = name;
+    screen.setAttribute('href',imageURL(name));
+    if (preview.getAttribute('src')!==imageURL(name)) preview.src=imageURL(name);
+    preview.alt = button.textContent.trim();
+    set('stepIndex',pad(selected+1));
+  }
+  steps.forEach((button,i) => button.addEventListener('click',() => select(i)));
+  $('prevStep').addEventListener('click',() => select(selected-1));
+  $('nextStep').addEventListener('click',() => select(selected+1));
+
+  function scale(active) {
+    const size = Math.max(picture.clientWidth*1.6,Math.min(picture.naturalWidth,canvas.clientWidth*2),picture.naturalWidth/2);
+    picture.style.setProperty('--size',Math.round(size)+'px');
+    zoom.setAttribute('aria-pressed',String(active));
+    canvas.classList.toggle('zoomed',active);
+    canvas.scrollTo(0,0);
+  }
+  function display(index) {
+    page = (index+gallery.length)%gallery.length;
+    const item = gallery[page];
+    set('viewer-title',item.label.textContent);
+    set('viewer-page',pad(page+1)+' / '+gallery.length);
+    picture.alt = item.label.textContent;
+    picture.src = imageURL(item.id);
+    scale(false);
+  }
+  for(const a of all('a[data-shot]')) a.addEventListener('click',event => {
+    if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    viewer.showModal();
+    display(gallery.findIndex(item => item.id === a.dataset.shot));
+  });
+  [zoom,picture].forEach(el => el.addEventListener('click',() => scale(!canvas.classList.contains('zoomed'))));
+  $('prev').addEventListener('click',() => display(page-1));
+  $('next').addEventListener('click',() => display(page+1));
+  $('exit').addEventListener('click',() => viewer.close());
+  viewer.addEventListener('click',event => { if (event.target===viewer) viewer.close(); });
+  viewer.addEventListener('keydown',event => {
+    if ((event.key==='ArrowRight' || event.key==='ArrowLeft') && !canvas.classList.contains('zoomed')) {
+      event.preventDefault();
+      display(page+(event.key==='ArrowRight' ? 1 : -1));
+    }
+  });
+
+  const content = all('[data-en]').map(el => [el,el.textContent]);
+  const labels = all('[data-label]').map(el => [el,el.getAttribute('aria-label')]);
+  const alternatives = all('[data-alt]').map(el => [el,el.alt]);
+  const url = new URL(location.href);
+  const title = document.title;
+  function language(code) {
+    en = code==='en';
+    const lang = en?'en':'ru';
+    document.documentElement.lang = lang;
+    document.title = en?'Breevo — farm economics on 200 m² · Stanislav Dovidenko':title;
+    for (const [el,ru] of content) el.textContent = en ? el.dataset.en : ru;
+    for (const [el,ru] of labels) el.setAttribute('aria-label',en ? el.dataset.label : ru);
+    for (const [el,ru] of alternatives) el.alt = en ? el.dataset.alt : ru;
+    for (const btn of all('[data-lang]')) btn.setAttribute('aria-pressed',String(btn.dataset.lang === lang));
+    for (const btn of presets) btn.textContent=fmt(+btn.dataset.sales)+' · '+fmt(+btn.dataset.sales/produced*100)+'%';
+    const home = 'https://stanislavdovidenko.com/'+(en?'en.html':'');
+    all('.portfolio').forEach(el => {el.href=home;});
+    $('lab').href=home+'#laboratory';
+    $('email').href='mailto:stasdodesign@gmail.com?subject='+encodeURIComponent(en?'Breevo — farm calculator demo':'Бреево — демонстрация калькулятора');
+    select(selected);
+    calculate();
+    activeSection();
+  }
+  all('[data-lang]').forEach(button => button.addEventListener('click',() => {
+    const lang = button.dataset.lang;
+    language(lang);
+    const current = new URL(location.href);
+    current.searchParams.set('lang',lang);
+    if (/^https?:$/.test(current.protocol)) history.replaceState(null,'',current);
+  }));
+  language(url.searchParams.get('lang'));
+})();
+</script>
+</body>
+</html>
