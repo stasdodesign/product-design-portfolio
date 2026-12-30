@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#F1F0EC" />
+  <rect x="64" y="64" width="384" height="384" rx="80" fill="#FAF9F6" stroke="#DCDAD2" stroke-width="6" />
+  <!-- Speaker dot matrix -->
+  <g fill="#181818">
+    <circle cx="144" cy="160" r="10" opacity="0.22" />
+    <circle cx="184" cy="160" r="10" opacity="0.45" />
+    <circle cx="224" cy="160" r="10" opacity="0.85" />
+    <circle cx="256" cy="160" r="12" fill="#FF4D1C" />
+    <circle cx="288" cy="160" r="10" opacity="0.85" />
+    <circle cx="328" cy="160" r="10" opacity="0.45" />
+    <circle cx="368" cy="160" r="10" opacity="0.22" />
+
+    <circle cx="144" cy="200" r="10" opacity="0.35" />
+    <circle cx="184" cy="200" r="10" opacity="0.9" />
+    <circle cx="224" cy="200" r="10" />
+    <circle cx="256" cy="200" r="12" fill="#FF4D1C" />
+    <circle cx="288" cy="200" r="10" />
+    <circle cx="328" cy="200" r="10" opacity="0.9" />
+    <circle cx="368" cy="200" r="10" opacity="0.35" />
+
+    <circle cx="144" cy="240" r="10" opacity="0.22" />
+    <circle cx="184" cy="240" r="10" opacity="0.55" />
+    <circle cx="224" cy="240" r="10" opacity="0.85" />
+    <circle cx="256" cy="240" r="12" fill="#FF4D1C" />
+    <circle cx="288" cy="240" r="10" opacity="0.85" />
+    <circle cx="328" cy="240" r="10" opacity="0.55" />
+    <circle cx="368" cy="240" r="10" opacity="0.22" />
+  </g>
+  <!-- Frequency dial ruler -->
+  <g stroke="#181818" stroke-linecap="round">
+    <line x1="128" y1="336" x2="128" y2="368" stroke-width="8" opacity="0.3" />
+    <line x1="160" y1="324" x2="160" y2="368" stroke-width="8" />
+    <line x1="192" y1="340" x2="192" y2="368" stroke-width="6" opacity="0.35" />
+    <line x1="224" y1="336" x2="224" y2="368" stroke-width="6" opacity="0.55" />
+    <line x1="256" y1="304" x2="256" y2="378" stroke="#FF4D1C" stroke-width="12" />
+    <line x1="288" y1="336" x2="288" y2="368" stroke-width="6" opacity="0.55" />
+    <line x1="320" y1="340" x2="320" y2="368" stroke-width="6" opacity="0.35" />
+    <line x1="352" y1="324" x2="352" y2="368" stroke-width="8" />
+    <line x1="384" y1="336" x2="384" y2="368" stroke-width="8" opacity="0.3" />
+  </g>
+</svg>

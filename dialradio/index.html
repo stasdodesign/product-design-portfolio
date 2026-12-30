@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f0ec">
+  <title>Dial FM — тактильное радио для Telegram, Android и веба · Станислав Довиденко</title>
+  <meta name="description" content="Продуктовый кейс Станислава Довиденко. Как идея карманного FM-тюнера превратилась в Telegram Mini App, нативный Android APK на Flutter и PWA без рекламы и подписок.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Dial FM — живое радио с настоящим тюнером">
+  <meta property="og:description" content="Тактильный FM/AM-приёмник и рекордер эфира. Работает прямо в Telegram Mini App и как Android APK без рекламы и подписок.">
+  <meta property="og:image" content="https://stanislavdovidenko.com/dialradio/images/cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/dial.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --surface: #f1f0ec;
+      --panel: #faf9f6;
+      --key: #e6e5e0;
+      --ink: #181818;
+      --mid: #5d5c56;
+      --accent: #ff4d1c;
+      --accent-dark: #e03e12;
+      --dark: #141413;
+      --dark-panel: #1d1d1b;
+      --line: #dcdad2;
+      --head: 78px;
+      --gutter: clamp(24px, 6.4vw, 108px);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: var(--head); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #ffffff;
+      font: 16px/1.5 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      letter-spacing: -0.015em;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    h1, h2, h3, p, dl, dd, figure { margin: 0; }
+    h1, h2, h3 { font-weight: 700; line-height: 1.06; text-wrap: balance; }
+    h2 { font-size: clamp(36px, 3.8vw, 54px); letter-spacing: -0.034em; }
+    h3 { font-size: 22px; letter-spacing: -0.03em; line-height: 1.2; }
+    img, svg { display: block; max-width: 100%; }
+    .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .reverse { transform: rotate(180deg); }
+    a, button {
+      color: inherit;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .18s, color .18s, box-shadow .18s, border-color .18s, transform .18s;
+    }
+    button { font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    ::selection { background: var(--accent); color: #fff; }
+    .wrap { width: min(1240px, 100% - var(--gutter) * 2); margin-inline: auto; }
+    .skip { position: fixed; left: 1em; top: -100px; background: #fff; padding: 12px; z-index: 30; }
+    .skip:focus { top: 8px; }
+
+    .button, .round, .actions, .tools, .lang, .brand, .head-row, nav, .row, .eyebrow, .tag, .kicker, footer, footer a, .step-copy a, .zoom-hint, .viewer-buttons {
+      display: flex;
+      align-items: center;
+    }
+    .round, .button {
+      font-weight: 600;
+      line-height: 1.2;
+      justify-content: center;
+      gap: 9px;
+      border-radius: 50px;
+      min-height: 52px;
+      padding: 13px 23px;
+      font-size: 15.5px;
+      border: 1px solid transparent;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .round {
+      border: 1px solid #d1cfc7;
+      background: #fff;
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      flex: none;
+    }
+    .primary { background: var(--accent); color: #fff; }
+    .dark-btn { background: var(--ink); color: #fff; }
+    .outline { border-color: #c6c4bb; color: var(--ink); background: transparent; }
+    .button.small { font-size: 14px; min-height: 42px; padding: 9px 18px; gap: 8px; }
+    .button.small .icon { width: 16px; height: 16px; }
+    .actions { gap: 12px; flex-wrap: wrap; }
+    .read { padding-inline: 10px; color: var(--ink); }
+    .read .icon { width: 18px; }
+
+    /* Sticky Header */
+    .site-head {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .head-row { height: calc(var(--head) - 1px); justify-content: space-between; gap: 22px; }
+    .brand { gap: 11px; letter-spacing: -0.032em; font-weight: 700; font-size: 17.5px; white-space: nowrap; line-height: 1.1; }
+    .brand img { border-radius: 9px; border: 1px solid var(--line); }
+    nav { gap: clamp(18px, 2.3vw, 34px); color: #4b4a45; font-size: 15px; font-weight: 500; }
+    nav a { padding: 12px 0; position: relative; }
+    nav a[aria-current] { color: var(--ink); }
+    nav a[aria-current]::after { content: ""; position: absolute; bottom: 5px; height: 2px; inset-inline: 0; background: var(--accent); }
+    .tools { gap: clamp(12px, 1.8vw, 24px); }
+    .lang { font-size: 13px; font-weight: 600; gap: 3px; color: #b5b3ab; }
+    .lang button { color: #6c6b66; line-height: 40px; padding: 0 4px; }
+    .lang [aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+    .compact-only { display: none; }
+
+    /* Hero */
+    .intro { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      align-items: center;
+      gap: clamp(36px, 5vw, 76px);
+      padding: clamp(44px, 4.6vw, 72px) 0 clamp(50px, 4.8vw, 72px);
+    }
+    .hero-copy { min-width: 0; }
+    .eyebrow, .kicker {
+      color: var(--mid);
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+      line-height: 1.25;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      gap: 12px;
+    }
+    .eyebrow i { width: 4px; height: 4px; border-radius: 50%; background: #9b9990; }
+    .tag {
+      background: var(--ink);
+      color: #fff;
+      gap: 7px;
+      letter-spacing: 0.08em;
+      padding: 6px 12px;
+      border-radius: 30px;
+      font-size: 11px;
+    }
+    .tag b { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    h1 {
+      font-size: clamp(50px, 5.1vw, 74px);
+      line-height: 1.02;
+      letter-spacing: -0.035em; word-spacing: 0.03em;
+      margin: 24px 0 24px;
+      font-weight: 700;
+    }
+    h1 em { position: relative; color: var(--ink); font-style: normal; display: inline-block; }
+    h1 em svg {
+      width: 100%;
+      height: 0.22em;
+      position: absolute;
+      left: 0;
+      bottom: -0.14em;
+      overflow: visible;
+      color: var(--accent);
+    }
+    .hero-copy p {
+      font-size: clamp(17.5px, 1.42vw, 21px);
+      line-height: 1.5;
+      color: var(--mid);
+      max-width: 28em;
+      letter-spacing: -0.018em;
+      text-wrap: pretty;
+    }
+    .hero-copy .actions { margin-top: 30px; }
+    .hero-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #6c6b66;
+    }
+    .visual { position: relative; isolation: isolate; }
+    .hero-media {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 56px -18px rgba(24, 24, 24, 0.16), 0 4px 12px rgba(24, 24, 24, 0.05);
+    }
+    .hero-media img { width: 100%; height: auto; display: block; }
+    .hero-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 18px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+      color: var(--mid);
+    }
+    .hero-caption .live { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 600; }
+    .hero-caption .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+    /* Stats bar */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 28px 0 32px; border-top: 1px solid #d5d3ca; }
+    .stats > div {
+      display: grid;
+      align-content: center;
+      position: relative;
+      --inset: clamp(22px, 3.4vw, 52px);
+      padding-left: calc(64px + var(--inset));
+      min-height: 60px;
+    }
+    .stats > div:first-child { --inset: 0px; }
+    .stats > div + div { border-left: 1px solid #d5d3ca; }
+    .stats dt { font-size: clamp(13px, 1.02vw, 15px); color: var(--mid); line-height: 1.3; }
+    .stats dd { order: -1; font-size: clamp(26px, 2.2vw, 34px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.15; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+    .stats svg {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      top: 50%;
+      transform: translateY(-50%);
+      left: var(--inset);
+      padding: 12px;
+      border-radius: 14px;
+      background: #e5e3db;
+      color: var(--ink);
+      stroke-width: 1.75;
+    }
+
+    /* Sections */
+    .block { padding-block: clamp(68px, 6.8vw, 102px); }
+    .context, .chapter, .finding, .tour, .tuner-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: clamp(40px, 6vw, 96px);
+    }
+    .kicker { color: var(--accent); margin: 0 0 22px; line-height: 1.3; }
+    .kicker b { font-weight: 600; display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
+    .kicker b:after { content: ""; width: 28px; height: 1px; background: currentColor; opacity: 0.35; }
+    .byline { margin-top: 36px; border-left: 3px solid var(--accent); padding-left: 18px; font-size: 14.5px; max-width: 360px; line-height: 1.5; color: var(--mid); }
+    .byline strong { display: block; color: var(--ink); font-weight: 650; font-size: 16.5px; margin-bottom: 4px; }
+    .prose, .chapter > p, .finding p, .contact-panel > p:not(.kicker) {
+      font-size: clamp(17.5px, 1.36vw, 20px);
+      line-height: 1.58;
+      color: var(--mid);
+      text-wrap: pretty;
+    }
+    .prose p + p { margin-top: 1.05em; }
+    .pull { font-weight: 600; color: var(--ink); }
+    .chapter { align-items: end; grid-template-columns: 1.06fr 1fr; margin-bottom: 42px; }
+    .row { justify-content: space-between; gap: 10px; }
+
+    /* Interactive Mini Tuner Demo */
+    .demo-section { background: var(--surface); border-block: 1px solid var(--line); }
+    .tuner-grid { grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: stretch; }
+    .tuner-card, .info-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: clamp(24px, 2.4vw, 34px);
+      min-width: 0;
+    }
+    .tuner-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .on-air { display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: var(--mid); }
+    .on-air i { width: 8px; height: 8px; border-radius: 50%; background: #c2c0b7; display: inline-block; transition: background .2s, box-shadow .2s; }
+    .tuner-card.playing .on-air { color: var(--ink); }
+    .tuner-card.playing .on-air i { background: var(--accent); box-shadow: 0 0 10px rgba(255, 77, 28, 0.7); }
+    .band-toggle { display: inline-flex; background: var(--key); padding: 3px; border-radius: 99px; }
+    .band-toggle button { font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 99px; color: var(--mid); }
+    .band-toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .readout {
+      text-align: center;
+      padding: 14px 10px 18px;
+      border-radius: 20px;
+      background: #fff;
+      border: 1px solid #e7e5dd;
+    }
+    .freq-display {
+      font-size: clamp(56px, 6.2vw, 86px);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .freq-display .lead { color: #cccac2; }
+    .freq-display small { font-size: 18px; font-weight: 500; color: var(--mid); letter-spacing: 0; }
+    .station-title { font-size: 20px; font-weight: 650; margin-top: 8px; letter-spacing: -0.025em; }
+    .station-sub { font-size: 13.5px; color: var(--mid); margin-top: 2px; }
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 6px;
+      max-width: 340px;
+      margin: 22px auto 6px;
+    }
+    .eq-grid span {
+      display: block;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #e9e7df;
+      transition: background .12s;
+    }
+    .eq-grid span.lit { background: var(--ink); }
+    .eq-grid span.peak { background: var(--accent); }
+    .dial-wrap { margin-top: 18px; }
+    .dial-ruler {
+      position: relative;
+      background: var(--key);
+      border-radius: 14px;
+      padding: 12px 16px 8px;
+      border: 1px solid #d9d7ce;
+    }
+    .dial-ruler input[type="range"] {
+      width: 100%;
+      height: 36px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      margin: 0;
+    }
+    .dial-ruler input[type="range"]:active { cursor: grabbing; }
+    .dial-ruler input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 4px;
+      background: linear-gradient(to right, var(--accent) var(--pct), #c9c7be var(--pct));
+    }
+    .dial-ruler input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 4px solid #fff;
+      margin-top: -9px;
+      box-shadow: 0 2px 8px rgba(24, 24, 24, 0.25);
+    }
+    .dial-ruler input[type="range"]::-moz-range-track { height: 4px; background: #c9c7be; border-radius: 4px; }
+    .dial-ruler input[type="range"]::-moz-range-progress { height: 4px; background: var(--accent); border-radius: 4px; }
+    .dial-ruler input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 4px solid #fff; }
+    .dial-bounds { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--mid); margin-top: 2px; }
+    .presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
+    .presets button {
+      background: var(--key);
+      border-radius: 12px;
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid transparent;
+    }
+    .presets button small { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--mid); }
+    .presets button b { font-size: 13.5px; font-weight: 650; }
+    .presets button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .presets button[aria-pressed="true"] small { color: #b7b5ad; }
+    .tuner-controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+    .play-big {
+      flex: 1;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 650;
+      font-size: 15.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+    .tuner-card.playing .play-big { background: var(--ink); }
+
+    .info-stack { display: flex; flex-direction: column; gap: 14px; }
+    .info-card.dark { background: var(--dark); color: #f4f3ef; border-color: #262624; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .info-card.dark p { color: #b5b2a8; font-size: 15px; line-height: 1.55; margin-top: 10px; }
+    .info-card.dark .label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    .spec-list { margin-top: 18px; display: grid; gap: 10px; }
+    .spec-list div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #2b2b28; font-size: 14px; }
+    .spec-list div:last-child { border-bottom: 0; padding-bottom: 0; }
+    .spec-list dt { color: #9c998f; }
+    .spec-list dd { color: #f4f3ef; font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-align: right; }
+    .info-card.light-cta { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .info-card.light-cta p { font-size: 14.5px; color: var(--mid); line-height: 1.5; }
+
+    /* Screen Tour */
+    .tour { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(32px, 5vw, 76px); align-items: start; }
+    .step { border-top: 1px solid var(--line); }
+    .step:last-child { border-bottom: 1px solid var(--line); }
+    .step-button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 0;
+      text-align: left;
+      font-size: clamp(17px, 1.45vw, 21px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+    .step-button .icon { color: #9c9a92; }
+    .active .step-button { color: var(--accent); }
+    .active .step-button .icon { color: inherit; transform: rotate(90deg); }
+    .step-copy { display: none; color: var(--mid); padding: 0 10px 22px 0; font-size: 15.5px; line-height: 1.55; }
+    .active .step-copy { display: block; }
+    .step-copy a { gap: 7px; margin-top: 10px; color: var(--ink); font-weight: 600; font-size: 13.5px; width: fit-content; }
+    .step-copy .icon { width: 16px; }
+    .preview { min-width: 0; }
+    .capture {
+      background: var(--surface);
+      padding: clamp(16px, 2vw, 32px);
+      border-radius: 26px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: clamp(420px, 38vw, 560px);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      cursor: zoom-in;
+    }
+    .capture img { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 14px; box-shadow: 0 12px 32px rgba(24, 24, 24, 0.12); border: 1px solid rgba(24, 24, 24, 0.08); }
+    .capture[data-shot="mobile-receiver"] img,
+    .capture[data-shot="mobile-stations"] img,
+    .capture[data-shot="mobile-capture"] img,
+    .capture[data-shot="android-install"] img {
+      height: 96%;
+      width: auto;
+      border-radius: 22px;
+      border: 6px solid #181818;
+    }
+    .zoom-hint {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      gap: 7px;
+      z-index: 2;
+      box-shadow: 0 4px 18px rgba(24, 24, 24, 0.2);
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      border-radius: 30px;
+      font-weight: 550;
+    }
+    .zoom-hint .icon { width: 16px; height: 16px; }
+    .preview-controls, .preview-controls > div { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+    .preview-controls { margin-top: 14px; }
+    .counter { font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; color: var(--mid); letter-spacing: 0.04em; }
+    .counter b { color: var(--ink); font-weight: 600; }
+
+    /* Outcome / Platforms */
+    .summary { border-top: 1px solid var(--line); }
+    .finding { align-items: center; grid-template-columns: 1.18fr 1fr; gap: clamp(32px, 5vw, 72px); }
+    .outcome-grid { display: grid; grid-template-columns: 1.25fr 0.55fr; gap: 14px; align-items: stretch; }
+    .outcome-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      cursor: zoom-in;
+      padding: 14px;
+    }
+    .outcome-card.dark { background: #111110; border-color: #262624; padding: 12px; }
+    .outcome-card.dark img { object-fit: contain; height: auto; max-height: 360px; }
+    .outcome-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+    .outcome-card.phone img { object-fit: contain; max-height: 360px; width: auto; border-radius: 14px; }
+    .outcome-card > span {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      color: #fff;
+      background: rgba(24, 24, 24, 0.85);
+      border-radius: 50%;
+      height: 38px;
+      width: 38px;
+    }
+    .outcome-card .icon { width: 16px; height: 16px; }
+    .platform-list { margin-bottom: 20px; }
+    .platform-list div { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+    .platform-list div:first-child { padding-top: 0; }
+    .platform-list dt { font-weight: 600; color: var(--ink); font-size: 16px; }
+    .platform-list dd { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--accent); white-space: nowrap; }
+    .finding small { display: block; font-size: 13.5px; color: var(--mid); margin-top: 14px; line-height: 1.5; }
+
+    /* Closing CTA Panel */
+    .contact-panel {
+      background: var(--dark);
+      color: #fff;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(38px, 5vw, 76px);
+      border-radius: 30px;
+    }
+    .contact-panel::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 77, 28, 0.25) 0%, rgba(255, 77, 28, 0) 68%);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .contact-panel h2 { max-width: 15em; }
+    .contact-panel .kicker { color: var(--accent); }
+    .contact-panel > p:not(.kicker) { color: #c4c1b7; margin-block: 20px 30px; max-width: 34em; }
+    .ghost { border-color: rgba(255, 255, 255, 0.34); color: #fff; }
+    .white-btn { background: #fff; color: var(--ink); }
+
+    footer { justify-content: space-between; gap: 20px; padding: 34px 0 40px; color: var(--mid); font-size: 15px; }
+    footer a { gap: 8px; font-weight: 500; }
+    footer a:first-child { color: var(--ink); font-weight: 650; font-size: 15.5px; }
+    footer a:first-child img { border-radius: 7px; border: 1px solid var(--line); }
+    footer .icon { width: 16px; height: 16px; }
+
+    /* Lightbox Dialog */
+    html:has(dialog[open]) { overflow: hidden; }
+    dialog {
+      border: 0;
+      width: min(1400px, 96vw);
+      height: 94vh;
+      height: 94dvh;
+      padding: 0;
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--ink);
+      overflow: hidden;
+      max-height: none;
+      max-width: none;
+    }
+    dialog[open] { display: flex; flex-direction: column; }
+    dialog::backdrop { background: rgba(16, 16, 15, 0.84); }
+    .viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 13px 18px;
+      gap: 15px;
+      border-bottom: 1px solid var(--line);
+    }
+    .viewer-caption { display: flex; align-items: center; gap: 12px; line-height: 1.25; }
+    .viewer-caption strong { font-size: 17px; font-weight: 650; }
+    .viewer-caption small { font-family: 'IBM Plex Mono', monospace; color: var(--mid); font-size: 12.5px; }
+    .viewer-buttons { gap: 8px; }
+    .viewer-canvas { display: flex; flex: auto; overflow: auto; overscroll-behavior: contain; min-height: 0; align-items: flex-start; padding: 14px; }
+    .viewer-canvas img { margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; flex: none; cursor: zoom-in; border-radius: 10px; }
+    .viewer-canvas.zoomed img { max-width: none; max-height: none; cursor: zoom-out; width: var(--size); }
+    #toggle[aria-expanded="false"] .icon:last-child,
+    #toggle[aria-expanded="true"] .icon:first-child,
+    #magnify[aria-pressed="false"] .icon:last-child,
+    #magnify[aria-pressed="true"] .icon:first-child { display: none; }
+
+    @media (hover: hover) {
+      .brand:hover, nav a:hover, footer a:hover, .read:hover, .step-button:hover, .lang button:hover { color: var(--accent); }
+      .primary:hover { background: var(--accent-dark); }
+      .dark-btn:hover, .outline:hover, .round:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+      .white-btn:hover { background: var(--surface); }
+      .ghost:hover { background: #fff; color: var(--ink); border-color: #fff; }
+      .button:hover { transform: translateY(-1px); }
+      .capture:hover .zoom-hint, .outcome-card:hover span { background: var(--accent); }
+    }
+
+    @media (max-width: 1040px) {
+      :root { --head: 70px; }
+      #toggle { display: flex; }
+      nav {
+        display: none;
+        position: absolute;
+        inset: 100% 0 auto;
+        z-index: 21;
+        background: #fff;
+        box-shadow: 0 12px 24px rgba(24, 24, 24, 0.08);
+        border-top: 1px solid var(--line);
+        padding: 10px var(--gutter) 18px;
+        font-size: 16.5px;
+      }
+      nav.open { display: grid; grid-template-columns: 1fr; gap: 0; }
+      nav a[aria-current]::after { display: none; }
+      .stats > div { padding-left: calc(52px + var(--inset)); --inset: 1.6vw; }
+      .stats svg { width: 40px; height: 40px; padding: 9px; }
+      .tour { grid-template-columns: 1fr 1.4fr; gap: 24px; }
+      .capture { height: 430px; }
+    }
+    @media (max-width: 820px) {
+      .hero, .context, .chapter, .tuner-grid, .finding, .tour { grid-template-columns: 1fr; gap: 28px; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 20px 0; }
+      .stats > div { --inset: 4vw; padding-left: calc(56px + var(--inset)); }
+      .stats > div:nth-child(odd) { --inset: 0px; border: none; }
+      .chapter { margin-bottom: 24px; gap: 14px; }
+      .steps { display: flex; flex-wrap: wrap; gap: 8px; }
+      .step { display: contents; }
+      .step-button { width: auto; border: 1px solid #d1cfc7; background: #fff; border-radius: 30px; font-size: 13.5px; padding: 10px 14px; }
+      .active .step-button { background: var(--ink); color: #fff; border-color: var(--ink); }
+      .step-button .icon { display: none; }
+      .step-copy { order: 1; width: 100%; padding: 8px 0 0; }
+      .capture { height: clamp(320px, 76vw, 500px); }
+      .outcome-grid { grid-template-columns: 1fr; }
+      .outcome-card.phone img { max-height: 420px; }
+    }
+    @media (max-width: 600px) {
+      :root { --head: 66px; --gutter: 5vw; }
+      .tools .button { display: none; }
+      nav .compact-only { display: block; color: var(--accent); }
+      h1 { font-size: 10.6vw; margin: 20px 0 18px; }
+      .hero-copy .actions { display: grid; }
+      .hero-copy .read { justify-content: flex-start; padding-left: 0; }
+      .presets { gap: 5px; }
+      .presets button { padding: 8px 2px; }
+      .contact-panel { padding: 30px 22px; border-radius: 22px; }
+      .contact-panel .actions { display: grid; }
+      footer { flex-wrap: wrap; padding-block: 26px 34px; }
+      footer a:first-child { width: 100%; }
+      dialog { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+      .viewer-caption { flex-direction: column; align-items: flex-start; gap: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body id="top">
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="radio" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5m-14-10.5h7m-3.5-3.5v7"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5m-14-10.5h7"/></symbol>
+</svg>
+
+<a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand portfolio" href="https://stanislavdovidenko.com/">
+      <img src="images/dial.svg" width="36" height="36" alt="">
+      <span data-en="Stanislav Dovidenko">Станислав Довиденко</span>
+    </a>
+    <nav id="nav" data-label="Case sections" aria-label="Разделы кейса">
+      <a href="#context" data-en="Idea">Идея</a>
+      <a href="#demo" data-en="Interactive dial">Тюнер</a>
+      <a href="#product" data-en="Interface">Интерфейс</a>
+      <a href="#outcome" data-en="Platforms">Платформы</a>
+      <a href="#download" class="compact-only" data-en="Launch &amp; APK">Открыть / APK</a>
+    </nav>
+    <div class="tools">
+      <div class="lang" role="group" data-label="Language" aria-label="Язык">
+        <button type="button" lang="ru" data-lang="ru" aria-label="Русский" aria-pressed="true">RU</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" lang="en" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <a class="button small primary" href="https://t.me/Dial_RadioBot/DialRadio" target="_blank" rel="noopener noreferrer">
+        <svg class="icon" aria-hidden="true"><use href="#send"></use></svg>
+        <span data-en="Open in Telegram">Открыть в Telegram</span>
+      </a>
+      <button class="round compact-only" type="button" id="toggle" aria-controls="nav" aria-expanded="false" aria-label="Меню" data-label="Menu">
+        <svg class="icon" aria-hidden="true"><use href="#menu"></use></svg>
+        <svg class="icon" aria-hidden="true"><use href="#close"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="tag"><b></b>Dial FM</span>
+            <span>AI R&amp;D</span><i></i><span>2026</span>
+          </div>
+          <h1 id="headline">
+            <span data-en="Live radio, tuned">Живое радио</span><br>
+            <span data-en="with a ">без шума и </span><em><span data-en="real dial">рекламы</span><svg viewBox="0 0 230 20" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15Q91 -1 226 8" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></em>
+          </h1>
+          <p data-en="A tactile, hardware-inspired worldwide FM &amp; AM receiver with live recording. Available right inside Telegram and as a native Android APK — no ads, no accounts, no subscriptions.">Тактильный FM/AM-приёмник и рекордер эфира, вдохновлённый классической аудиотехникой. Работает прямо в Telegram и как нативное приложение для Android — без рекламы и подписок.</p>
+          <div class="actions">
+            <a class="button primary" href="https://t.me/Dial_RadioBot/DialRadio" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" aria-hidden="true"><use href="#send"></use></svg>
+              <span data-en="Launch in Telegram">Слушать в Telegram</span>
+            </a>
+            <a class="button dark-btn" href="assets/Dial-FM-Radio.apk" download="Dial-FM-Radio.apk">
+              <svg class="icon" aria-hidden="true"><use href="#download"></use></svg>
+              <span data-en="Download APK">Скачать APK</span>
+            </a>
+            <a class="button read" href="#context">
+              <span data-en="Read the case">Читать кейс</span>
+              <svg class="icon" aria-hidden="true"><use href="#down"></use></svg>
+            </a>
+          </div>
+          <p class="hero-note mono" data-en="Telegram Mini App · Android APK · Radio Browser">Telegram Mini App · Android APK · Radio Browser</p>
+        </div>
+
+        <div class="visual">
+          <div class="hero-media">
+            <img src="images/telegram-demo.gif" width="640" height="360" alt="Анимация работы приложения Dial FM: тюнер, переключение FM/AM, станции и студия записи" data-alt="Animated demo of Dial FM showing receiver, FM/AM switching, stations directory, and Capture studio">
+            <div class="hero-caption">
+              <span class="live"><i></i><span data-en="Live demo recording">Запись работы</span></span>
+              <span>FM / AM · Capture · T-MA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <dl class="stats">
+        <div>
+          <dt><svg class="icon" aria-hidden="true"><use href="#radio"></use></svg><span data-en="Frequency bands">Диапазона волн</span></dt>
+          <dd>FM / AM</dd>
+        </div>
+        <div>
+          <dt><svg class="icon" aria-hidden="true"><use href="#layers"></use></svg><span data-en="Shipped platforms">Платформы</span></dt>
+          <dd>3</dd>
+        </div>
+        <div>
+          <dt><svg class="icon" aria-hidden="true"><use href="#globe"></use></svg><span data-en="Live stations worldwide">Станций по миру</span></dt>
+          <dd>30k+</dd>
+        </div>
+        <div>
+          <dt><svg class="icon" aria-hidden="true"><use href="#shield"></use></svg><span data-en="Ads or subscriptions">Рекламы и подписок</span></dt>
+          <dd>0</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap block context" id="context" aria-labelledby="context-heading">
+    <div>
+      <p class="kicker"><b>01</b><span data-en="Idea &amp; concept">Идея и концепция</span></p>
+      <h2 id="context-heading" data-en="Why does radio still feel magical?">Почему радио всё ещё цепляет?</h2>
+      <div class="byline">
+        <strong data-en="Dial FM · Personal project">Dial FM · Личный проект</strong>
+        <span data-en="Product concept, UI/UX design, PWA, Telegram Mini App &amp; Flutter Android build">Идея, UI/UX-дизайн, PWA, Telegram Mini App и сборка Android APK на Flutter</span>
+      </div>
+    </div>
+    <div class="prose">
+      <p data-en="Most modern streaming apps turn listening into a spreadsheet powered by algorithms. Radio is the opposite: it is live, local, and unpredictable — you turn the dial and stumble upon a Tokyo jazz station or a late-night talk show in Berlin.">Большинство стримингов превратили музыку в бесконечную таблицу рекомендаций. Радио работает иначе: оно живое, локальное и непредсказуемое — крутишь шкалу и случайно попадаешь на токийский джаз или ночной эфир из Берлина.</p>
+      <p data-en="I designed Dial FM as a physical object you want to hold: a matte off-white chassis, tabular frequency readouts with a muted leading zero, a dot-matrix visualizer with a signal-orange peak, and five instant P1–P5 presets.">Я собрал Dial FM как физический прибор, который приятно держать в руках: матовый корпус, крупная шкала частот с приглушённым ведущим нулём, точечный эквалайзер с оранжевым пиком и пять быстрых пресетов P1–P5.</p>
+      <p class="pull" data-en="To separate passive listening from active recording, the Capture studio flips into dark mode — letting you record live broadcasts or drop timestamp marks on the fly.">Чтобы отделить прослушивание от записи, экран Capture переключается в тёмный режим — в нём можно писать эфир или ставить закладки прямо во время трека.</p>
+    </div>
+  </section>
+
+  <section class="demo-section" id="demo" aria-labelledby="demo-heading">
+    <div class="wrap block">
+      <div class="chapter">
+        <div>
+          <p class="kicker"><b>02</b><span data-en="Interactive preview">Интерактивный тюнер</span></p>
+          <h2 id="demo-heading" data-en="Try the dial right here">Покрутите шкалу прямо здесь</h2>
+        </div>
+        <p data-en="Switch between FM and AM, drag the frequency slider, tap a preset, or hit Play to watch the dot-matrix visualizer respond — then open the full live radio in Telegram.">Переключайте FM и AM, двигайте частоту, нажимайте пресеты и запускайте визуализатор. Для реального эфира со всего мира откройте полную версию в Telegram.</p>
+      </div>
+
+      <div class="tuner-grid">
+        <div class="tuner-card" id="tunerCard">
+          <div class="tuner-top">
+            <span class="on-air"><i></i><span id="airStatus" data-en="Standby">Ожидание</span></span>
+            <div class="band-toggle" role="group" aria-label="Диапазон" data-label="Band">
+              <button type="button" id="bandFM" aria-pressed="true">FM</button>
+              <button type="button" id="bandAM" aria-pressed="false">AM</button>
+            </div>
+          </div>
+
+          <div class="readout">
+            <div class="freq-display" id="freqDisplay"><span class="lead">0</span><span>93.9</span><small>MHz</small></div>
+            <div class="station-title" id="stationTitle">Deutschlandfunk</div>
+            <div class="station-sub" id="stationSub">News · Talk · Public Radio</div>
+            <div class="eq-grid" id="eqGrid" aria-hidden="true"></div>
+          </div>
+
+          <div class="dial-wrap">
+            <div class="dial-ruler">
+              <input id="dialSlider" type="range" min="880" max="1080" step="1" value="939" aria-label="Частота тюнера" data-label="Tuner frequency" style="--pct:29.5%">
+              <div class="dial-bounds"><span id="boundMin">88.0 MHz</span><span id="boundMid">98.0</span><span id="boundMax">108.0 MHz</span></div>
+            </div>
+          </div>
+
+          <div class="presets" role="group" aria-label="Пресеты" data-label="Presets">
+            <button type="button" data-idx="0" aria-pressed="false"><small>P1</small><b>88.3</b></button>
+            <button type="button" data-idx="1" aria-pressed="false"><small>P2</small><b>90.7</b></button>
+            <button type="button" data-idx="2" aria-pressed="true"><small>P3</small><b>93.9</b></button>
+            <button type="button" data-idx="3" aria-pressed="false"><small>P4</small><b>97.1</b></button>
+            <button type="button" data-idx="4" aria-pressed="false"><small>P5</small><b>100.3</b></button>
+          </div>
+
+          <div class="tuner-controls">
+            <button type="button" class="play-big" id="playToggle" aria-pressed="false">
+              <svg class="icon" aria-hidden="true" id="playIcon"><use href="#play"></use></svg>
+              <span id="playText" data-en="Animate signal">Запустить сигнал</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="info-stack">
+          <div class="info-card dark">
+            <div>
+              <span class="label" data-en="Technical notes">Архитектура</span>
+              <p data-en="One visual system, three ways to listen. Powered directly by the open-source Radio Browser directory with mirror failover — zero proprietary backend required.">Единая дизайн-система на трёх платформах. Станции подгружаются напрямую из открытого каталога Radio Browser с резервными зеркалами — без собственного бэкенда и ключей.</p>
+              <dl class="spec-list">
+                <div><dt data-en="Web &amp; Mini App">Web / Mini App</dt><dd>React 19 · Vite · Tailwind</dd></div>
+                <div><dt data-en="Native Android">Android APK</dt><dd>Flutter · GitHub Actions</dd></div>
+                <div><dt data-en="Audio directory">Каталог станций</dt><dd>Radio Browser API</dd></div>
+                <div><dt data-en="Recording">Запись эфира</dt><dd>MediaRecorder / Marks</dd></div>
+                <div><dt data-en="Telegram sync">Синхронизация</dt><dd>CloudStorage · Haptics</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="info-card light-cta">
+            <p data-en="Want to hear real live stations instead of the preview? Launch Dial Radio right inside Telegram — no download needed.">Хотите послушать настоящий живой эфир, а не превью? Запустите Dial Radio прямо внутри Telegram — ничего устанавливать не нужно.</p>
+            <div class="actions">
+              <a class="button small primary" href="https://t.me/Dial_RadioBot/DialRadio" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use href="#send"></use></svg>
+                <span data-en="Open live radio">Открыть живое радио</span>
+              </a>
+              <a class="button small outline" href="assets/Dial-FM-Radio.apk" download="Dial-FM-Radio.apk">
+                <svg class="icon" aria-hidden="true"><use href="#download"></use></svg>
+                <span data-en="APK">APK</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="product" aria-labelledby="product-heading">
+    <div class="chapter">
+      <div>
+        <p class="kicker"><b>03</b><span data-en="Interface">Интерфейс</span></p>
+        <h2 id="product-heading" data-en="From desktop receiver to pocket studio">От настольного приёмника до карманной студии</h2>
+      </div>
+      <p data-en="Explore every screen of the working product — click any preview to zoom in full screen.">Ниже — реальные скриншоты работающего приложения на десктопе, телефоне и в Telegram. Любой экран можно открыть на весь экран и приблизить.</p>
+    </div>
+
+    <div class="tour">
+      <div class="steps" role="group" aria-label="Экраны приложения" data-label="App screens">
+        <div class="step active">
+          <button type="button" class="step-button" data-select="desktop-receiver" aria-pressed="true" aria-controls="screen">
+            <span data-en="Desktop Receiver">Приёмник (десктоп)</span>
+            <svg class="icon" aria-hidden="true"><use href="#right"></use></svg>
+          </button>
+          <div class="step-copy">
+            <p data-en="Tuner and station directory sit side by side: frequency dial, presets, volume, sleep timer, and instant region search.">Тюнер и список станций работают рядом: шкала частот, пресеты, громкость, таймер сна и поиск по регионам.</p>
+            <a href="images/telegram-preview.png" data-shot="telegram-preview">
+              <svg class="icon" aria-hidden="true"><use href="#expand"></use></svg>
+              <span data-en="Telegram preview card">Карточка Telegram</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="step">
+          <button type="button" class="step-button" data-select="desktop-capture" aria-pressed="false" aria-controls="screen">
+            <span data-en="Capture Studio">Студия записи</span>
+            <svg class="icon" aria-hidden="true"><use href="#right"></use></svg>
+          </button>
+          <div class="step-copy">
+            <p data-en="Dark mode instantly signals recording state: live waveform, timestamp marks, and a saved clips shelf right beside the deck.">Тёмный режим сразу переключает внимание на запись: живая волна, закладки по времени и полка сохранённых клипов.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <button type="button" class="step-button" data-select="mobile-receiver" aria-pressed="false" aria-controls="screen">
+            <span data-en="Mobile Receiver">Приёмник (телефон)</span>
+            <svg class="icon" aria-hidden="true"><use href="#right"></use></svg>
+          </button>
+          <div class="step-copy">
+            <p data-en="Tuned for one-thumb use inside Telegram Mini App and Android, with safe-area padding, haptics, and quick station sharing.">Продумано под один палец в Telegram и Android: безопасные отступы, тактильный отклик и кнопка «Поделиться станцией».</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <button type="button" class="step-button" data-select="mobile-stations" aria-pressed="false" aria-controls="screen">
+            <span data-en="Stations Directory">Каталог станций</span>
+            <svg class="icon" aria-hidden="true"><use href="#right"></use></svg>
+          </button>
+          <div class="step-copy">
+            <p data-en="Mini band overview shows where signals sit across 88–108 MHz. Filter by Music, Talk, News, or Saved without leaving the mini player.">Мини-шкала показывает распределение сигналов по диапазону. Фильтры по жанрам и избранному работают поверх мини-плеера.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <button type="button" class="step-button" data-select="mobile-capture" aria-pressed="false" aria-controls="screen">
+            <span data-en="Mobile Capture">Запись на телефоне</span>
+            <svg class="icon" aria-hidden="true"><use href="#right"></use></svg>
+          </button>
+          <div class="step-copy">
+            <p data-en="Drop quick Mark bookmarks mid-broadcast or record audio streams directly where CORS permits.">Ставьте быстрые закладки прямо во время эфира или записывайте аудиопоток напрямую.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <button type="button" class="step-button" data-select="nye-cover" aria-pressed="false" aria-controls="screen">
+            <span data-en="NYE ’27 Special Card">Новогоднее издание</span>
+            <svg class="icon" aria-hidden="true"><use href="#right"></use></svg>
+          </button>
+          <div class="step-copy">
+            <p data-en="Custom dark-mode vinyl deck artwork created for the chat’s December 31 broadcast.">Праздничная открытка в стиле виниловой деки для новогоднего эфира 31 декабря.</p>
+            <a href="images/android-install.jpg" data-shot="android-install">
+              <svg class="icon" aria-hidden="true"><use href="#expand"></use></svg>
+              <span data-en="Android APK install screen">Установка APK на Android</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview">
+        <a id="screen" href="images/desktop-receiver.png" data-shot="desktop-receiver" class="capture">
+          <img id="shot" src="images/desktop-receiver.png" width="1440" height="900" loading="lazy" decoding="async" alt="Приёмник (десктоп)">
+          <span class="zoom-hint"><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg><span data-en="Enlarge">Увеличить</span></span>
+        </a>
+        <div class="preview-controls">
+          <span class="counter" aria-live="polite"><b id="stepIndex">01</b> / 06</span>
+          <div>
+            <button type="button" id="prevStep" aria-label="Предыдущий экран" data-label="Previous screen" class="round"><svg class="icon reverse" aria-hidden="true"><use href="#right"></use></svg></button>
+            <button type="button" id="nextStep" aria-label="Следующий экран" data-label="Next screen" class="round"><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary" id="outcome" aria-labelledby="outcome-heading">
+    <div class="wrap block">
+      <div class="chapter">
+        <div>
+          <p class="kicker"><b>04</b><span data-en="Platforms &amp; outcome">Платформы и итог</span></p>
+          <h2 id="outcome-heading" data-en="Built as a Telegram Mini App and a native Android APK">Работает и в Telegram, и как нативный Android APK</h2>
+        </div>
+        <p data-en="Instead of locking listeners into one app store, Dial FM runs directly inside Telegram for zero-friction sharing and ships as a standalone Flutter APK built automatically via GitHub Actions.">Чтобы радио можно было открыть в один клик без магазинов приложений, я выпустил версию для Telegram и параллельно собрал нативный Flutter APK через автоматический workflow в GitHub Actions.</p>
+      </div>
+
+      <div class="finding">
+        <div class="outcome-grid">
+          <a href="images/nye-cover.png" class="outcome-card dark" data-shot="nye-cover">
+            <img src="images/nye-cover.png" alt="Dial 2027 — новогодняя обложка виниловой деки" data-alt="Dial 2027 New Year vinyl deck artwork" loading="lazy" decoding="async">
+            <span><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg></span>
+          </a>
+          <a href="images/android-install.jpg" class="outcome-card phone" data-shot="android-install">
+            <img src="images/android-install.jpg" alt="Установка Dial FM APK на Android" data-alt="Installing Dial FM APK on Android" loading="lazy" decoding="async">
+            <span><svg class="icon" aria-hidden="true"><use href="#expand"></use></svg></span>
+          </a>
+        </div>
+
+        <div>
+          <dl class="platform-list">
+            <div><dt data-en="Telegram Mini App">Telegram Mini App</dt><dd>@Dial_RadioBot</dd></div>
+            <div><dt data-en="Android Release APK">Android APK (Flutter)</dd><dd>~50 MB</dd></div>
+            <div><dt data-en="Progressive Web App">Web / PWA</dt><dd>Offline-ready</dd></div>
+            <div><dt data-en="Source repository">Исходный код</dt><dd data-en="Private GitHub CI">Private GitHub CI</dd></div>
+          </dl>
+          <p data-en="The APK is hosted directly alongside this page so anyone can download and install it without logging into GitHub. Source code stays in a private repository with automated cloud APK builds on every push.">APK размещён прямо рядом с этой страницей, чтобы его можно было скачать в один клик без логина в GitHub. Исходники хранятся в приватном репозитории, где сборка выпускается автоматически через GitHub Actions.</p>
+          <small data-en="Built and verified on real Android hardware and inside Telegram mobile.">Проверено на реальном Android-устройстве и внутри мобильного Telegram.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="download" aria-labelledby="contact-heading">
+    <div class="contact-panel">
+      <p class="kicker" data-en="Dial FM · Live now">Dial FM · Уже работает</p>
+      <h2 id="contact-heading" data-en="Listen online in Telegram or grab the APK">Слушайте в Telegram или скачайте APK</h2>
+      <p data-en="Zero ads, zero sign-up, instant worldwide tuning. Open the Mini App right inside Telegram or download the Android installer directly from this site.">Без рекламы, регистрации и подписок. Запускайте Mini App прямо в Telegram или скачивайте установочный файл для Android с этой страницы.</p>
+      <div class="actions">
+        <a class="button primary" href="https://t.me/Dial_RadioBot/DialRadio" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#send"></use></svg>
+          <span data-en="Open in Telegram">Открыть в Telegram</span>
+        </a>
+        <a class="button white-btn" href="assets/Dial-FM-Radio.apk" download="Dial-FM-Radio.apk">
+          <svg class="icon" aria-hidden="true"><use href="#download"></use></svg>
+          <span data-en="Download Android APK">Скачать Android APK</span>
+        </a>
+        <a class="button ghost" href="https://t.me/StasDoDesign" target="_blank" rel="noopener noreferrer">
+          <span data-en="Message author">Написать автору</span>
+          <svg class="icon" aria-hidden="true"><use href="#ne"></use></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a class="portfolio" href="https://stanislavdovidenko.com/">
+    <img src="images/dial.svg" width="28" height="28" alt="">
+    <span data-en="Stanislav Dovidenko">Станислав Довиденко</span>
+  </a>
+  <a id="lab" href="https://stanislavdovidenko.com/#laboratory">
+    <span data-en="All AI R&amp;D projects">Все проекты AI R&amp;D</span>
+    <svg class="icon" aria-hidden="true"><use href="#ne"></use></svg>
+  </a>
+  <a class="up" href="#top">
+    <span data-en="Back to top">Наверх</span>
+    <svg class="icon reverse" aria-hidden="true"><use href="#down"></use></svg>
+  </a>
+</footer>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-toolbar">
+    <div class="viewer-caption">
+      <strong id="viewer-title"></strong>
+      <small id="viewer-page"></small>
+    </div>
+    <div class="viewer-buttons">
+      <button type="button" class="round" id="prev" aria-label="Предыдущий скриншот" data-label="Previous screenshot"><svg class="icon reverse" aria-hidden="true"><use href="#right"></use></svg></button>
+      <button type="button" class="round" id="next" aria-label="Следующий скриншот" data-label="Next screenshot"><svg class="icon" aria-hidden="true"><use href="#right"></use></svg></button>
+      <button type="button" class="round" id="magnify" aria-label="Масштаб" data-label="Zoom" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#zoom"></use></svg><svg class="icon" aria-hidden="true"><use href="#shrink"></use></svg></button>
+      <button type="button" class="round" id="exit" aria-label="Закрыть" data-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button>
+    </div>
+  </div>
+  <div class="viewer-canvas" tabindex="0"><img id="detail" alt=""></div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const all = sel => Array.from(document.querySelectorAll(sel));
+  const set = (id, text) => { $(id).textContent = text; };
+  const nav = $('nav'), menu = $('toggle');
+  let en = false;
+
+  // Mobile menu
+  function showMenu(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+  }
+  menu.addEventListener('click', () => showMenu(!nav.classList.contains('open')));
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) showMenu(false); });
+  document.addEventListener('focusin', e => { if (!e.target.closest('.site-head')) showMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { showMenu(false); menu.focus(); }
+  });
+
+  // Scroll spy
+  const links = all('#nav a');
+  function activeSection() {
+    const line = nav.parentElement.offsetHeight + 60;
+    const current = links.filter(a => {
+      const target = document.querySelector(a.hash);
+      return target && target.getBoundingClientRect().top <= line;
+    }).pop();
+    for (const l of links) {
+      if (current === l) l.setAttribute('aria-current', 'location');
+      else l.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('scroll', activeSection, { passive: true });
+  window.addEventListener('resize', () => { if (innerWidth > 1040) showMenu(false); activeSection(); });
+
+  // Interactive mini tuner
+  const BANDS = {
+    FM: {
+      min: 880, max: 1080, step: 1, unit: 'MHz',
+      presets: [
+        { val: 883, name: 'SomaFM Groove Salad', sub: 'Ambient · Downtempo · Chill' },
+        { val: 907, name: 'SomaFM Indie Pop', sub: 'Indie · Alternative · Live' },
+        { val: 939, name: 'Deutschlandfunk', sub: 'News · Talk · Public Radio' },
+        { val: 971, name: 'FluxFM Berlin', sub: 'Electronic · Indie · Culture' },
+        { val: 1003, name: 'Radio Paradise Main', sub: 'Eclectic · Free · Listener-funded' },
+      ]
+    },
+    AM: {
+      min: 530, max: 1700, step: 10, unit: 'kHz',
+      presets: [
+        { val: 570, name: 'Classic Vinyl HD', sub: '1930 · 1940 · 1950 · Archive' },
+        { val: 660, name: 'World Service AM', sub: 'News · Global · Live' },
+        { val: 820, name: 'Jazz24 Midnight', sub: 'Jazz · Live Sessions' },
+        { val: 1010, name: 'Retro AM Talk', sub: 'Culture · Interviews' },
+        { val: 1130, name: 'Nightwave Plaza', sub: 'Synthwave · Chill' },
+      ]
+    }
+  };
+  let band = 'FM';
+  let playing = false;
+  let eqTimer = null;
+  let eqPhase = 0;
+
+  // Build 15x7 dot-matrix visualizer
+  const eqGrid = $('eqGrid');
+  const COLS = 15, ROWS = 7;
+  const dots = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const sp = document.createElement('span');
+      eqGrid.appendChild(sp);
+      dots.push({ el: sp, r, c });
+    }
+  }
+  function drawEq(phase) {
+    const mid = 7;
+    for (const { el, r, c } of dots) {
+      const dist = Math.abs(c - mid);
+      const env = Math.max(0.22, 1 - dist / 9.2);
+      const wave = playing
+        ? 0.55 + 0.35 * Math.sin(phase * 2.1 - dist * 0.65) + 0.22 * Math.sin(phase * 3.7 + c * 0.9)
+        : 0.42 + 0.16 * Math.cos(dist * 0.8);
+      const half = Math.max(0.6, wave * env * 3.4);
+      const lit = Math.abs(r - 3) < half;
+      el.className = lit ? (c === mid ? 'peak' : 'lit') : '';
+    }
+  }
+  drawEq(0);
+
+  const slider = $('dialSlider');
+  const presetBtns = all('.presets button');
+
+  function formatFreq(val) {
+    if (band === 'FM') {
+      const s = (val / 10).toFixed(1);
+      return val < 1000 ? ['0', s] : ['', s];
+    }
+    const s = String(val);
+    return val < 1000 ? ['0', s] : ['', s];
+  }
+
+  function renderTuner() {
+    const cfg = BANDS[band];
+    const val = Number(slider.value);
+    const [lead, main] = formatFreq(val);
+    $('freqDisplay').innerHTML = `<span class="lead">${lead}</span><span>${main}</span><small>${cfg.unit}</small>`;
+    const pct = ((val - cfg.min) / (cfg.max - cfg.min)) * 100;
+    slider.style.setProperty('--pct', pct.toFixed(2) + '%');
+
+    // Find closest preset
+    let nearest = cfg.presets[0], best = Infinity;
+    cfg.presets.forEach((p, idx) => {
+      const d = Math.abs(p.val - val);
+      if (d < best) { best = d; nearest = p; }
+      presetBtns[idx].querySelector('b').textContent = band === 'FM' ? (p.val / 10).toFixed(1) : String(p.val);
+      presetBtns[idx].setAttribute('aria-pressed', String(p.val === val));
+    });
+
+    if (best <= (band === 'FM' ? 6 : 30)) {
+      set('stationTitle', nearest.name);
+      set('stationSub', nearest.sub);
+    } else {
+      set('stationTitle', en ? 'Scanning static...' : 'Поиск сигнала...');
+      set('stationSub', en ? 'Drag to a preset or open full app' : 'Сдвиньте к пресету или откройте приложение');
+    }
+
+    set('boundMin', band === 'FM' ? '88.0 MHz' : '530 kHz');
+    set('boundMid', band === 'FM' ? '98.0' : '1115');
+    set('boundMax', band === 'FM' ? '108.0 MHz' : '1700 kHz');
+  }
+
+  function setBand(next) {
+    band = next;
+    $('bandFM').setAttribute('aria-pressed', String(band === 'FM'));
+    $('bandAM').setAttribute('aria-pressed', String(band === 'AM'));
+    const cfg = BANDS[band];
+    slider.min = cfg.min;
+    slider.max = cfg.max;
+    slider.step = cfg.step;
+    slider.value = cfg.presets[2].val;
+    renderTuner();
+  }
+  $('bandFM').addEventListener('click', () => setBand('FM'));
+  $('bandAM').addEventListener('click', () => setBand('AM'));
+  slider.addEventListener('input', renderTuner);
+  presetBtns.forEach(btn => btn.addEventListener('click', () => {
+    slider.value = BANDS[band].presets[Number(btn.dataset.idx)].val;
+    renderTuner();
+  }));
+
+  $('playToggle').addEventListener('click', () => {
+    playing = !playing;
+    $('tunerCard').classList.toggle('playing', playing);
+    $('playToggle').setAttribute('aria-pressed', String(playing));
+    $('playIcon').innerHTML = playing ? '<use href="#pause"></use>' : '<use href="#play"></use>';
+    set('playText', playing ? (en ? 'Pause preview' : 'Пауза') : (en ? 'Animate signal' : 'Запустить сигнал'));
+    set('airStatus', playing ? (en ? 'On air (preview)' : 'В эфире (превью)') : (en ? 'Standby' : 'Ожидание'));
+    if (playing) {
+      eqTimer = setInterval(() => { eqPhase += 0.24; drawEq(eqPhase); }, 90);
+    } else {
+      clearInterval(eqTimer);
+      drawEq(0);
+    }
+  });
+  renderTuner();
+
+  // Screenshot tour & Lightbox viewer
+  const IMAGES = {
+    'desktop-receiver': 'images/desktop-receiver.png',
+    'desktop-capture': 'images/desktop-capture.png',
+    'mobile-receiver': 'images/mobile-receiver.png',
+    'mobile-stations': 'images/mobile-stations.png',
+    'mobile-capture': 'images/mobile-capture.png',
+    'nye-cover': 'images/nye-cover.png',
+    'telegram-preview': 'images/telegram-preview.png',
+    'android-install': 'images/android-install.jpg'
+  };
+  const steps = all('.step-button');
+  const screen = $('screen'), preview = $('shot');
+  const viewer = $('viewer'), canvas = viewer.querySelector('.viewer-canvas');
+  const picture = $('detail'), zoom = $('magnify');
+  let selected = 0, page = 0;
+
+  const gallery = steps.flatMap(btn => {
+    const list = [{ id: btn.dataset.select, label: btn.querySelector('span') }];
+    const detail = btn.parentElement.querySelector('a');
+    if (detail) list.push({ id: detail.dataset.shot, label: detail.querySelector('span') });
+    return list;
+  });
+  const pad = n => String(n).padStart(2, '0');
+
+  function select(idx) {
+    selected = (idx + steps.length) % steps.length;
+    steps.forEach((btn, j) => {
+      btn.setAttribute('aria-pressed', String(selected === j));
+      btn.parentElement.classList.toggle('active', selected === j);
+    });
+    const btn = steps[selected];
+    const id = btn.dataset.select;
+    screen.dataset.shot = id;
+    screen.setAttribute('href', IMAGES[id]);
+    if (preview.getAttribute('src') !== IMAGES[id]) preview.src = IMAGES[id];
+    preview.alt = btn.textContent.trim();
+    set('stepIndex', pad(selected + 1));
+  }
+  steps.forEach((btn, i) => btn.addEventListener('click', () => select(i)));
+  $('prevStep').addEventListener('click', () => select(selected - 1));
+  $('nextStep').addEventListener('click', () => select(selected + 1));
+
+  function scale(active) {
+    const size = Math.max(picture.clientWidth * 1.6, Math.min(picture.naturalWidth || 1200, canvas.clientWidth * 2));
+    picture.style.setProperty('--size', Math.round(size) + 'px');
+    zoom.setAttribute('aria-pressed', String(active));
+    canvas.classList.toggle('zoomed', active);
+    canvas.scrollTo(0, 0);
+  }
+  function display(idx) {
+    page = (idx + gallery.length) % gallery.length;
+    const item = gallery[page];
+    set('viewer-title', item.label.textContent);
+    set('viewer-page', pad(page + 1) + ' / ' + gallery.length);
+    picture.alt = item.label.textContent;
+    picture.src = IMAGES[item.id];
+    scale(false);
+  }
+  for (const a of all('a[data-shot]')) {
+    a.addEventListener('click', e => {
+      if (!viewer.showModal || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      viewer.showModal();
+      const idx = gallery.findIndex(item => item.id === a.dataset.shot);
+      display(idx >= 0 ? idx : 0);
+    });
+  }
+  [zoom, picture].forEach(el => el.addEventListener('click', () => scale(!canvas.classList.contains('zoomed'))));
+  $('prev').addEventListener('click', () => display(page - 1));
+  $('next').addEventListener('click', () => display(page + 1));
+  $('exit').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('keydown', e => {
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !canvas.classList.contains('zoomed')) {
+      e.preventDefault();
+      display(page + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+
+  // Bilingual RU / EN switcher
+  const content = all('[data-en]').map(el => [el, el.textContent]);
+  const labels = all('[data-label]').map(el => [el, el.getAttribute('aria-label')]);
+  const alternatives = all('[data-alt]').map(el => [el, el.alt]);
+  const ruTitle = document.title;
+
+  function setLang(code) {
+    en = code === 'en';
+    const lang = en ? 'en' : 'ru';
+    document.documentElement.lang = lang;
+    document.title = en ? 'Dial FM — tactile live radio for Telegram, Android & web · Stanislav Dovidenko' : ruTitle;
+    for (const [el, ru] of content) el.textContent = en ? el.dataset.en : ru;
+    for (const [el, ru] of labels) el.setAttribute('aria-label', en ? el.dataset.label : ru);
+    for (const [el, ru] of alternatives) el.alt = en ? el.dataset.alt : ru;
+    for (const btn of all('[data-lang]')) btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+    const home = 'https://stanislavdovidenko.com/' + (en ? 'en.html' : '');
+    all('.portfolio').forEach(el => { el.href = home; });
+    $('lab').href = home + '#laboratory';
+    set('playText', playing ? (en ? 'Pause preview' : 'Пауза') : (en ? 'Animate signal' : 'Запустить сигнал'));
+    set('airStatus', playing ? (en ? 'On air (preview)' : 'В эфире (превью)') : (en ? 'Standby' : 'Ожидание'));
+    select(selected);
+    renderTuner();
+    activeSection();
+  }
+  all('[data-lang]').forEach(btn => btn.addEventListener('click', () => {
+    setLang(btn.dataset.lang);
+    const cur = new URL(location.href);
+    cur.searchParams.set('lang', btn.dataset.lang);
+    if (/^https?:$/.test(cur.protocol)) history.replaceState(null, '', cur);
+  }));
+  const initialLang = new URL(location.href).searchParams.get('lang');
+  setLang(initialLang === 'en' ? 'en' : 'ru');
+})();
+</script>
+</body>
+</html>
