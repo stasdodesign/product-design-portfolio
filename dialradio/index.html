@@ -640,6 +640,31 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; }
     }
+    @media (max-width: 600px) {
+  .head-row {
+    gap: 12px;
+  }
+  .brand {
+    min-width: 0;
+    white-space: normal;
+    font-size: 14.5px;
+    line-height: 1.12;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .tools {
+    flex-shrink: 0;
+    gap: 8px;
+  }
+}
+
+/* Optional: force strictly 2 lines in Russian only */
+html[lang="ru"] .brand span {
+  max-width: 10ch;
+}
   </style>
 </head>
 <body id="top">
